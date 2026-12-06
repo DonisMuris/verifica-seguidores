@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" role="img" aria-labelledby="titulo desc">
+  <title id="titulo">Como dois exports mostram quem deixou de seguir</title>
+  <desc id="desc">Um único export não distingue quem nunca te seguiu de quem te seguiu e saiu, porque nos dois casos o perfil está ausente. Comparando dois exports em datas diferentes, a diferença revela quem saiu, e os timestamps dizem quem seguiu primeiro.</desc>
+
+  <!-- Fundo próprio: garante legibilidade tanto no tema claro quanto no escuro do GitHub. -->
+  <rect width="760" height="430" rx="12" fill="#ffffff"/>
+  <rect x="0.5" y="0.5" width="759" height="429" rx="12" fill="none" stroke="#e3e6ef"/>
+
+  <style>
+    .t  { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; fill: #12142a; }
+    .m  { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fill: #12142a; }
+    .lbl{ font-size: 11px; letter-spacing: .06em; text-transform: uppercase; fill: #61667f; }
+    .sm { font-size: 12px; fill: #4a4f68; }
+    .bd { font-weight: 600; }
+  </style>
+
+  <text class="t bd" x="28" y="34" font-size="15">Por que um export só não basta</text>
+  <text class="t sm" x="28" y="54">Quem deixa de seguir some do arquivo. No disco, “nunca te seguiu” e “seguia e parou” são o mesmo estado: ausência.</text>
+
+  <!-- snapshot A -->
+  <rect x="28" y="76" width="300" height="150" rx="10" fill="#f6f7fb"/>
+  <text class="t lbl" x="46" y="100">Export A · 10/07/2026</text>
+
+  <text class="m" x="46" y="126" font-size="12.5">followers</text>
+  <text class="m" x="130" y="126" font-size="12.5" fill="#4a4f68">ari, <tspan fill="#4338ca" font-weight="600">beto</tspan>, ciro</text>
+
+  <text class="m" x="46" y="152" font-size="12.5">following</text>
+  <text class="m" x="130" y="152" font-size="12.5" fill="#4a4f68">ari, <tspan fill="#4338ca" font-weight="600">beto</tspan>, dirce</text>
+
+  <line x1="46" y1="170" x2="310" y2="170" stroke="#e3e6ef"/>
+  <text class="t sm" x="46" y="192">beto te seguiu em 02/05/2026</text>
+  <text class="t sm" x="46" y="210">você seguiu beto em 04/05/2026</text>
+
+  <!-- snapshot B -->
+  <rect x="432" y="76" width="300" height="150" rx="10" fill="#f6f7fb"/>
+  <text class="t lbl" x="450" y="100">Export B · 19/08/2026</text>
+
+  <text class="m" x="450" y="126" font-size="12.5">followers</text>
+  <text class="m" x="534" y="126" font-size="12.5" fill="#4a4f68">ari, ciro</text>
+  <text class="m" x="612" y="126" font-size="12.5" fill="#4338ca">← sem beto</text>
+
+  <text class="m" x="450" y="152" font-size="12.5">following</text>
+  <text class="m" x="534" y="152" font-size="12.5" fill="#4a4f68">ari, <tspan fill="#4338ca" font-weight="600">beto</tspan>, dirce</text>
+
+  <line x1="450" y1="170" x2="714" y2="170" stroke="#e3e6ef"/>
+  <text class="t sm" x="450" y="192">você continua seguindo beto</text>
+  <text class="t sm" x="450" y="210">beto não segue mais você</text>
+
+  <!-- seta de diff -->
+  <line x1="336" y1="151" x2="416" y2="151" stroke="#4f46e5" stroke-width="1.6"/>
+  <path d="M416 151 l-7 -4.5 v9 z" fill="#4f46e5"/>
+  <text class="t" x="376" y="141" font-size="11.5" font-weight="600" fill="#4338ca" text-anchor="middle">diff</text>
+
+  <!-- conclusão -->
+  <rect x="28" y="252" width="704" height="86" rx="10" fill="#eef0ff"/>
+  <text class="t bd" x="48" y="278" font-size="13" fill="#4338ca">beto → deixou de te seguir</text>
+  <text class="t sm" x="48" y="300" fill="#4338ca">Te seguia em 10/07 · não consta em 19/08 · seguiu primeiro · você ainda segue.</text>
+  <text class="t sm" x="48" y="320" fill="#4338ca">O Export B sozinho só diria que beto não te segue. E nenhum dos dois diz o motivo.</text>
+
+  <!-- rodapé -->
+  <text class="t sm" x="28" y="368" font-weight="600">1 export</text>
+  <text class="t sm" x="200" y="368">quem não te segue de volta</text>
+
+  <text class="t sm" x="28" y="392" font-weight="600">2+ exports</text>
+  <text class="t sm" x="200" y="392">também quem deixou de seguir, entre quais datas, e quem seguiu primeiro</text>
+
+  <text class="t sm" x="28" y="416" fill="#61667f">O app para nos fatos: quem segue quem e desde quando.</text>
+</svg>

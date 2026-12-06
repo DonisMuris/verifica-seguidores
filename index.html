@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>Verifica Seguidores — quem não te segue de volta</title>
+    <meta name="description" content="Descubra quem não te segue de volta no Instagram a partir do export oficial. Sem login e sem enviar nada: tudo roda no seu navegador.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Verifica Seguidores">
+    <meta property="og:description" content="Quem não te segue de volta, lido do export oficial do Instagram. Sem login, sem rede, tudo no navegador.">
+    <meta property="og:image" content="https://donismuris.github.io/verifica-seguidores/preview.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#EFF1F6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0F1117" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366F1'/%3E%3Cstop offset='1' stop-color='%234F46E5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='24' height='24' rx='6' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.8'%3E%3Ccircle cx='9.3' cy='12' r='4.6'/%3E%3Ccircle cx='14.7' cy='12' r='4.6'/%3E%3C/g%3E%3C/svg%3E">
+    <script>
+        // Roda antes de qualquer pintura: sem isto, abrir no modo escuro pisca
+        // branco por um quadro. Fica solto no head de proposito.
+        (() => {
+            const salvo = (() => { try { return localStorage.getItem('verificaSeguidores.tema'); } catch { return null; } })();
+            const escuro = salvo ? salvo === 'escuro'
+                : window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+            if (escuro) document.documentElement.dataset.tema = 'escuro';
+        })();
+    </script>
+    <style>
+        /* ================================================================
+           Tokens. O tema escuro troca só estes valores; nenhuma regra abaixo
+           sabe que ele existe. Identidade: neutros levemente frios e um acento
+           índigo, com gradiente só na marca e no grifo do título.
+           ================================================================ */
+        :root {
+            --tinta:     #12142a;
+            --tinta-2:   #4a4f68;
+            --tinta-3:   #61667f;
+            --linha:     #e3e6ef;
+            --papel:     #eff1f6;
+            --superf-1:  #e7eaf2;   /* preenchimento discreto */
+            --superf-2:  #fbfbfd;   /* cartão */
+            --hover:     #eceef6;
+
+            --acento:      #4f46e5;
+            --acento-bg:   #eef0ff;
+            --acento-tx:   #4338ca;
+            --risco:       #c02a22;
+            --risco-bg:    #fdecea;
+            --risco-tx:    #a32019;
+            --alerta-bg:   #fdf3e2;
+            --alerta-tx:   #8a5205;
+            --ok-bg:       #e6f6ee;
+            --ok-tx:       #146c3e;
+
+            /* Preenchimentos que levam texto branco. Não mudam no escuro: o acento
+               claro daquele tema não dá contraste AA com branco. */
+            --acento-cheio: #4f46e5;
+            --risco-cheio:  #c02a22;
+            --ok-cheio:     #146c3e;
+            /* Borda de controle (campo, botão): precisa de 3:1 contra o fundo. */
+            --linha-forte:  #8a8fa6;
+
+            --marca:  linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            --grifo:  linear-gradient(120deg, #4f46e5 0%, #7c3aed 100%);
+            --brilho: rgba(99, 102, 241, .13);
+
+            --r-sm: 8px;
+            --r-md: 12px;
+            --r-lg: 16px;
+            --r-xl: 20px;
+            --sombra-sm: 0 1px 2px rgba(18,20,42,.05);
+            --sombra:    0 1px 2px rgba(18,20,42,.04), 0 8px 24px -12px rgba(18,20,42,.14);
+            --sombra-lg: 0 20px 48px -16px rgba(18,20,42,.28);
+            color-scheme: light;
+        }
+
+        [data-tema="escuro"] {
+            --tinta:     #e9ebf3;
+            --tinta-2:   #a4a9be;
+            --tinta-3:   #8e93ab;
+            --linha:     #262a39;
+            --papel:     #0e1016;
+            --superf-1:  #1b1f2c;
+            --superf-2:  #151823;
+            --hover:     #1f2331;
+
+            --acento:      #818cf8;
+            --acento-bg:   #1d2042;
+            --acento-tx:   #aab6fd;
+            --risco:       #f0817a;
+            --risco-bg:    #35201f;
+            --risco-tx:    #f2938c;
+            --alerta-bg:   #322614;
+            --alerta-tx:   #e8b665;
+            --ok-bg:       #132c1f;
+            --ok-tx:       #7fcea0;
+            --linha-forte: #5d6380;
+
+            --grifo:  linear-gradient(120deg, #a5b4fc 0%, #c4b5fd 100%);
+            --brilho: rgba(129, 140, 248, .10);
+            --sombra-sm: none;
+            --sombra:    0 1px 0 rgba(255,255,255,.02);
+            --sombra-lg: 0 20px 48px -12px rgba(0,0,0,.6);
+            color-scheme: dark;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--papel);
+            color: var(--tinta);
+            font-family: Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+            font-size: 14px;
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+            padding: 0 20px 96px;
+        }
+        /* Um brilho suave no alto da página: a única decoração da interface. */
+        body::before {
+            content: ""; position: fixed; inset: 0 0 auto; height: 520px; z-index: -1; pointer-events: none;
+            background: radial-gradient(60% 100% at 50% 0%, var(--brilho), transparent 70%);
+        }
+        .container { max-width: 820px; margin: 0 auto; }
+
+        button, select, input { font-family: inherit; font-size: inherit; color: inherit; }
+        button { cursor: pointer; background: none; border: 0; }
+        .icone { flex-shrink: 0; }
+        .so-leitor {
+            position: absolute; width: 1px; height: 1px; overflow: hidden;
+            clip-path: inset(50%); white-space: nowrap;
+        }
+        :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 6px; }
+
+        .sem-js {
+            margin: 16px 0 0; padding: 12px 20px; text-align: center; font-size: 14px;
+            background: var(--acento-bg); color: var(--acento-tx);
+            border: 1px solid var(--acento); border-radius: 12px;
+        }
+        #topo { position: absolute; top: 0; height: 1px; width: 1px; }
+
+        /* Enquanto não há dados, tudo que depende de análise fica fora do caminho:
+           a tela inteira é o passo "traga seus arquivos". */
+        body[data-estado="vazio"] .so-com-dados { display: none; }
+        body[data-estado="pronto"] .so-vazio { display: none; }
+        body[data-arquivos="nao"] .linha-salvar { display: none; }
+        body[data-arquivos="nao"] .chips { display: none; }
+
+        /* ---------------------------------------------------- barra do topo */
+
+        .barra-topo {
+            position: sticky; top: 0; z-index: 40;
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 12px 0; margin-bottom: 24px;
+            background: color-mix(in srgb, var(--papel) 82%, transparent);
+            backdrop-filter: saturate(1.4) blur(12px);
+            border-bottom: 1px solid var(--linha);
+        }
+        .marca { display: flex; align-items: center; gap: 10px; min-width: 0; border-radius: var(--r-sm); }
+        .marca:focus { outline: 0; }
+        .marca-icone {
+            width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+            background: var(--marca); color: #fff; box-shadow: 0 4px 12px -4px rgba(99,102,241,.6);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .marca-nome { font-size: 15px; font-weight: 650; letter-spacing: -.015em; white-space: nowrap; }
+        .barra-topo-acoes { display: flex; align-items: center; gap: 8px; }
+
+        .selo {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 12px; font-weight: 550; padding: 5px 11px; border-radius: 999px;
+            white-space: nowrap;
+        }
+        .selo[hidden] { display: none; }
+        .selo-neutro { background: var(--superf-1); color: var(--tinta-2); }
+        .selo-ok { background: var(--ok-bg); color: var(--ok-tx); }
+
+        .btn-icone, .btn-topo {
+            height: 34px; border-radius: 10px; border: 1px solid var(--linha);
+            background: var(--superf-2); color: var(--tinta-2); box-shadow: var(--sombra-sm);
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: background .15s, color .15s, border-color .15s;
+        }
+        .btn-icone { width: 34px; }
+        .btn-icone:hover, .btn-topo:hover { background: var(--hover); color: var(--tinta); }
+        .btn-icone.ok { background: var(--ok-bg); color: var(--ok-tx); border-color: var(--ok-bg); }
+        .btn-topo {
+            gap: 7px; padding: 0 12px; font-size: 13px; font-weight: 550; color: var(--tinta);
+            white-space: nowrap; cursor: pointer;
+        }
+        .btn-topo > span, .menu-item > span { display: inline-flex; }
+
+        .idiomas {
+            display: inline-flex; padding: 3px; gap: 2px; height: 34px;
+            border: 1px solid var(--linha); border-radius: 10px; background: var(--superf-2); box-shadow: var(--sombra-sm);
+        }
+        .idiomas button {
+            padding: 0 9px; border-radius: 7px; font-size: 12px; font-weight: 650; letter-spacing: .03em;
+            color: var(--tinta-3); transition: background .15s, color .15s;
+        }
+        .idiomas button:hover { color: var(--tinta); }
+        .idiomas button[aria-pressed="true"] { background: var(--acento-bg); color: var(--acento-tx); }
+
+        .menu { position: relative; }
+        .menu > summary { list-style: none; }
+        .menu > summary::-webkit-details-marker { display: none; }
+        .menu[open] > summary { background: var(--hover); }
+        .menu-itens {
+            position: absolute; right: 0; top: calc(100% + 8px); z-index: 50; min-width: 228px;
+            background: var(--superf-2); border: 1px solid var(--linha); border-radius: var(--r-md);
+            box-shadow: var(--sombra-lg); padding: 6px;
+        }
+        .menu-item {
+            display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+            padding: 9px 11px; border-radius: var(--r-sm); font-size: 13px; color: var(--tinta); cursor: pointer;
+        }
+        .menu-item[hidden] { display: none; }
+        .menu-item:hover { background: var(--hover); }
+        .menu-item:focus-within { outline: 2px solid var(--acento); outline-offset: -2px; }
+        .menu-item.perigo { color: var(--risco-tx); }
+        .menu-item.perigo:hover { background: var(--risco-bg); }
+
+        /* ---------------------------------------------------- abertura */
+
+        .intro h1 { font-size: 30px; font-weight: 700; letter-spacing: -.035em; line-height: 1.12; }
+        .grifo { white-space: nowrap; background: var(--grifo); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .intro p { font-size: 15px; color: var(--tinta-2); margin: 12px 0 24px; max-width: 44ch; }
+
+        .passos { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+        .passos li { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--tinta-2); }
+        .passos li b {
+            width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+            background: var(--acento-bg); color: var(--acento-tx); font-size: 12px; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .btn-link { color: var(--acento-tx); text-decoration: underline; text-underline-offset: 3px; padding: 0; }
+        .btn-link:hover { color: var(--tinta); }
+
+        /* ---------------------------------------------------- entrada de arquivos */
+
+        .dropzone {
+            display: flex; align-items: center; gap: 14px; cursor: pointer; position: relative;
+            border: 1.5px dashed var(--linha-forte); border-radius: var(--r-xl);
+            background: var(--superf-2); padding: 20px; box-shadow: var(--sombra);
+            transition: border-color .15s, background .15s, transform .15s;
+        }
+        .dropzone:hover { border-color: var(--acento); transform: translateY(-1px); }
+        .dropzone.arrastando { border-color: var(--acento); background: var(--acento-bg); }
+        /* Escondido da vista, não do teclado. */
+        .dropzone input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+        .dropzone:focus-within { outline: 2px solid var(--acento); outline-offset: 3px; }
+        .dropzone-icone {
+            width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
+            background: var(--acento-bg); color: var(--acento-tx);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .dropzone-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .dropzone-texto strong { font-size: 14.5px; font-weight: 650; }
+        .dropzone-texto small { font-size: 12.5px; color: var(--tinta-3); line-height: 1.5; }
+        .dropzone-acao {
+            flex-shrink: 0; background: var(--acento-cheio); color: #fff;
+            padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+            box-shadow: 0 6px 16px -8px rgba(79,70,229,.7);
+        }
+        .acoes-vazio { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+        .acoes-vazio span { flex: 1; min-width: 170px; font-size: 12.5px; color: var(--tinta-3); line-height: 1.5; }
+        .btn-secundario {
+            flex-shrink: 0; display: inline-flex; align-items: center;
+            background: var(--superf-2); color: var(--tinta);
+            border: 1px solid var(--linha-forte); border-radius: 10px;
+            padding: 10px 18px; font-size: 13.5px; font-weight: 600;
+            transition: border-color .15s, color .15s;
+        }
+        .btn-secundario:hover { border-color: var(--acento); color: var(--acento-tx); }
+
+        .chips { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 12px; }
+        .chip {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 12px; color: var(--tinta-3);
+            background: var(--superf-1); border-radius: 999px; padding: 4px 12px;
+        }
+        .chip.carregado { background: var(--ok-bg); color: var(--ok-tx); font-weight: 550; }
+
+        .linha-salvar {
+            display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap;
+            background: var(--superf-2); border: 1px solid var(--linha); border-radius: var(--r-lg);
+            padding: 14px 16px; margin: 12px 0 22px;
+        }
+        .linha-salvar label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--tinta-3); }
+        .linha-salvar input[type=date] {
+            background: var(--papel); border: 1px solid var(--linha-forte); border-radius: var(--r-sm);
+            padding: 8px 10px; font-size: 13.5px; color: var(--tinta);
+        }
+        .linha-salvar small { font-size: 11px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--tinta-3); }
+        .linha-salvar-nota { flex-basis: 100%; font-size: 12px; color: var(--tinta-3); line-height: 1.5; }
+
+        .btn-primario, .btn-triagem {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            background: var(--acento-cheio); color: #fff; padding: 10px 18px;
+            font-size: 13.5px; font-weight: 600; border-radius: 10px;
+            box-shadow: 0 6px 16px -8px rgba(79,70,229,.7); transition: filter .15s;
+        }
+        .btn-primario { flex: 1; min-width: 200px; }
+        .btn-triagem { flex-shrink: 0; padding: 9px 16px; font-size: 13px; }
+        .btn-primario:hover:not(:disabled), .btn-triagem:hover:not(:disabled) { filter: brightness(1.08); }
+        .btn-primario:disabled, .btn-triagem:disabled {
+            background: var(--superf-1); color: var(--tinta-3); box-shadow: none; cursor: not-allowed;
+        }
+
+        /* ---------------------------------------------------- resumo de contexto */
+
+        .contexto { display: flex; gap: 0 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--tinta-3); }
+        .contexto span:not(:last-child)::after { content: " ·"; }
+        .contexto b { color: var(--tinta-2); font-weight: 650; font-variant-numeric: tabular-nums; }
+
+        /* ---------------------------------------------------- cartões-navegação
+           Os cartões de métrica SÃO as abas: um controle só para o número e o
+           filtro. */
+
+        .stats-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); gap: 10px; }
+        .card-nav {
+            display: flex; flex-direction: column; text-align: left;
+            background: var(--superf-2); border: 1px solid var(--linha);
+            border-radius: var(--r-md); padding: 13px 15px; box-shadow: var(--sombra-sm);
+            transition: border-color .15s, background .15s;
+        }
+        .card-nav:hover { border-color: var(--linha-forte); }
+        .card-nav.ativo { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento); }
+        .card-nav-rotulo { font-size: 12.5px; color: var(--tinta-2); line-height: 1.35; min-height: 2.7em; }
+        .card-nav.ativo .card-nav-rotulo { color: var(--tinta); font-weight: 600; }
+        .card-nav-valor { display: flex; align-items: baseline; gap: 7px; }
+        .card-nav .number { font-size: 24px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+        .card-nav.ativo .number { color: var(--acento-tx); }
+        .card-nav .nota { font-size: 11.5px; color: var(--tinta-3); }
+        .trilho { height: 4px; border-radius: 2px; background: var(--superf-1); margin-top: 9px; overflow: hidden; }
+        .trilho > i { display: block; height: 100%; border-radius: 2px; background: var(--marca); }
+
+        .cabeca-lista { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; margin-bottom: 14px; }
+        .cabeca-lista > div { flex: 1; min-width: 240px; }
+        .cabeca-lista h2 { font-size: 21px; font-weight: 700; letter-spacing: -.025em; line-height: 1.3; scroll-margin-top: 80px; }
+        .cabeca-lista h2:focus { outline: 0; }
+        .cabeca-lista h2 span { color: var(--tinta-3); font-weight: 450; font-variant-numeric: tabular-nums; margin-left: 8px; }
+        .aba-descricao { font-size: 13px; color: var(--tinta-2); line-height: 1.6; max-width: 100ch; margin-top: 4px; }
+        .aba-descricao em { color: var(--tinta-3); font-style: normal; }
+
+        /* ---------------------------------------------------- faixa do exemplo */
+
+        .faixa-exemplo {
+            display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap;
+            background: var(--acento-bg); color: var(--acento-tx);
+            border-radius: var(--r-md); padding: 10px 14px; margin-bottom: 20px;
+            font-size: 12.5px;
+        }
+        .faixa-exemplo strong { font-weight: 650; }
+        .faixa-exemplo p { flex: 1; min-width: 200px; line-height: 1.5; }
+        .faixa-exemplo button {
+            flex-shrink: 0; background: var(--superf-2); color: var(--tinta);
+            border: 1px solid var(--linha); border-radius: var(--r-sm);
+            padding: 6px 13px; font-size: 12.5px; font-weight: 550;
+        }
+        .faixa-exemplo button:hover { background: var(--hover); }
+
+        .timeline-title { font-size: 11px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-3); margin-bottom: 8px; }
+        .timeline { display: flex; gap: 6px; flex-wrap: wrap; list-style: none; }
+        .timeline-item {
+            display: inline-flex; align-items: center; gap: 7px;
+            font-size: 12.5px; color: var(--tinta-2); font-variant-numeric: tabular-nums;
+            background: var(--superf-1); border-radius: 999px; padding: 4px 11px;
+        }
+        .timeline-item.atual { background: var(--acento-bg); color: var(--acento-tx); font-weight: 600; }
+        .timeline-nota { font-size: 12px; color: var(--tinta-3); line-height: 1.5; margin-top: 8px; }
+
+        /* ---------------------------------------------------- lista */
+
+        .lista {
+            border: 1px solid var(--linha); border-radius: var(--r-lg);
+            background: var(--superf-2); box-shadow: var(--sombra);
+        }
+        .toolbar {
+            display: flex; gap: 8px; align-items: center; padding: 10px;
+            border-bottom: 1px solid var(--linha); border-radius: var(--r-lg) var(--r-lg) 0 0;
+            background: var(--superf-2);
+        }
+        .campo-busca {
+            display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; height: 38px;
+            padding: 0 12px; border: 1px solid var(--linha); border-radius: 10px;
+            background: var(--papel); color: var(--tinta-3); transition: border-color .15s;
+        }
+        .campo-busca:hover { border-color: var(--linha-forte); }
+        .campo-busca:focus-within, .toolbar select:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+        .campo-busca > span { display: inline-flex; }
+        .search-input { flex: 1; min-width: 0; background: none; border: 0; color: var(--tinta); }
+        .search-input::placeholder { color: var(--tinta-3); }
+        .search-input:focus { outline: 0; }
+        .campo-busca kbd {
+            font-family: inherit; font-size: 11px; line-height: 1; padding: 3px 6px;
+            border: 1px solid var(--linha); border-radius: 5px; color: var(--tinta-3); background: var(--superf-2);
+        }
+        .campo-busca:focus-within kbd { visibility: hidden; }
+        .toolbar select {
+            height: 38px; padding: 0 10px; border: 1px solid var(--linha); border-radius: 10px;
+            background: var(--papel); color: var(--tinta); font-size: 13px; flex-shrink: 0;
+        }
+
+        .user-card {
+            display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap;
+            padding: 11px 14px; border-top: 1px solid var(--linha);
+            transition: background .15s;
+        }
+        .user-card:first-child { border-top: 0; }
+        .user-card:last-child { border-radius: 0 0 var(--r-lg) var(--r-lg); }
+        .user-card:hover { background: var(--hover); }
+
+        /* Cor do monograma derivada do @ (--h): a mesma pessoa tem sempre a mesma. */
+        .avatar, .triagem-avatar {
+            --h: 240;
+            border-radius: 50%; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 650; letter-spacing: .02em;
+            background: hsl(var(--h) 70% 94%); color: hsl(var(--h) 45% 34%);
+        }
+        [data-tema="escuro"] .avatar, [data-tema="escuro"] .triagem-avatar {
+            background: hsl(var(--h) 30% 20%); color: hsl(var(--h) 70% 82%);
+        }
+        .avatar { width: 38px; height: 38px; font-size: 12.5px; }
+
+        .card-info { flex: 1; min-width: 0; }
+        .card-topo { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .user-link { text-decoration: none; color: var(--tinta); font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        a.user-link:hover { color: var(--acento-tx); }
+
+        .badge { font-size: 11px; font-weight: 550; padding: 2px 9px; border-radius: 999px; white-space: nowrap; background: var(--alerta-bg); color: var(--alerta-tx); }
+
+        .card-meta { display: flex; flex-wrap: wrap; gap: 0 7px; font-size: 12px; color: var(--tinta-3); margin-top: 1px; }
+        .card-meta span:not(:last-child)::after { content: " ·"; }
+
+        .card-acoes { display: flex; gap: 6px; flex-shrink: 0; }
+        .card-acoes .btn-icone { width: 32px; height: 32px; box-shadow: none; }
+        .btn-acao {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px;
+            min-width: 32px; border: 1px solid var(--linha); border-radius: 9px;
+            font-size: 12.5px; font-weight: 550; color: var(--tinta-2); white-space: nowrap;
+            text-decoration: none; transition: background .15s, color .15s, border-color .15s;
+        }
+        .btn-acao:hover { background: var(--hover); color: var(--tinta); }
+        .btn-resolver:hover { background: var(--ok-bg); color: var(--ok-tx); border-color: var(--ok-bg); }
+        .btn-acao span { display: none; }
+
+        .pagination-container { display: flex; justify-content: center; align-items: center; gap: 4px; margin-top: 20px; flex-wrap: wrap; }
+        .pagination-button {
+            min-width: 34px; height: 34px; padding: 0 9px; border-radius: 10px;
+            font-size: 13px; color: var(--tinta-2); font-variant-numeric: tabular-nums;
+            display: inline-flex; align-items: center; justify-content: center; transition: background .15s;
+        }
+        .pagination-button:hover:not(:disabled) { background: var(--superf-2); color: var(--tinta); }
+        .pagination-button.active { background: var(--acento-cheio); color: #fff; font-weight: 600; }
+        .pagination-button:disabled { opacity: .35; cursor: not-allowed; }
+        .reticencias { color: var(--tinta-3); padding: 0 2px; }
+        .status-message { padding: 52px 24px; text-align: center; color: var(--tinta-3); font-size: 13.5px; line-height: 1.7; }
+        .status-message strong { display: block; color: var(--tinta); font-size: 15px; font-weight: 650; margin-bottom: 4px; }
+
+        /* ---------------------------------------------------- guia */
+
+        .guia {
+            background: var(--superf-2); border: 1px solid var(--linha); border-radius: var(--r-lg);
+            margin: 32px 0 20px; scroll-margin-top: 80px; box-shadow: var(--sombra-sm);
+        }
+        .guia > summary {
+            display: flex; align-items: center; gap: 10px; justify-content: space-between;
+            padding: 14px 18px; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none;
+        }
+        .guia > summary::-webkit-details-marker { display: none; }
+        .guia > summary::after { content: "+"; color: var(--tinta-3); font-size: 18px; font-weight: 400; line-height: 1; }
+        .guia[open] > summary::after { content: "\2013"; }
+        .guia-corpo { padding: 0 18px 22px; font-size: 13px; line-height: 1.7; color: var(--tinta-2); max-width: 66ch; }
+        .guia-passo { display: block; font-size: 13.5px; font-weight: 650; color: var(--tinta); margin: 18px 0 6px; }
+        .guia-passo:first-child { margin-top: 0; }
+        .guia-corpo p { margin-bottom: 8px; }
+        .guia-corpo strong { color: var(--tinta); font-weight: 600; }
+        .guia-corpo code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--tinta); }
+        .guia-corpo ul { list-style: none; margin: 6px 0 10px; }
+        .guia-corpo li { padding-left: 14px; text-indent: -14px; margin-bottom: 3px; }
+        .guia-corpo li::before { content: "— "; color: var(--tinta-3); }
+        .guia-corpo .destaque { background: var(--alerta-bg); color: var(--alerta-tx); border-radius: var(--r-md); padding: 12px 14px; margin: 12px 0; font-size: 12.5px; }
+        .guia-corpo .caminho { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.9; color: var(--tinta); background: var(--papel); border: 1px solid var(--linha); padding: 13px 15px; border-radius: var(--r-md); margin: 10px 0; }
+
+        /* ---------------------------------------------------- rodapé */
+
+        .rodape { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--linha); }
+        .rodape-destaque { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--tinta-2); line-height: 1.7; }
+        .rodape-destaque > span:first-child { color: var(--ok-tx); display: inline-flex; }
+        .rodape-destaque strong { color: var(--tinta); }
+        .rodape-detalhes { margin-top: 10px; }
+        .rodape-detalhes > summary {
+            font-size: 12.5px; color: var(--tinta-3); cursor: pointer;
+            list-style: none; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .rodape-detalhes > summary::-webkit-details-marker { display: none; }
+        .rodape-detalhes > summary::after { content: "+"; }
+        .rodape-detalhes[open] > summary::after { content: "\2013"; }
+        .rodape-detalhes > summary:hover { color: var(--tinta-2); }
+        .rodape-detalhes ul { list-style: none; margin-top: 12px; max-width: 68ch; }
+        .rodape-detalhes li { font-size: 12.5px; color: var(--tinta-3); line-height: 1.7; margin-bottom: 10px; }
+        .rodape-detalhes li strong { color: var(--tinta-2); font-weight: 600; }
+
+        /* ---------------------------------------------------- voltar ao topo */
+
+        .btn-voltar-topo {
+            position: fixed; right: 24px; bottom: 24px; z-index: 60;
+            width: 44px; height: 44px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--superf-2); color: var(--tinta); border: 1px solid var(--linha);
+            box-shadow: var(--sombra-lg);
+            opacity: 0; visibility: hidden; transform: translateY(12px);
+            transition: opacity .2s, transform .2s, visibility .2s, background .15s, color .15s;
+        }
+        .btn-voltar-topo.visivel { opacity: 1; visibility: visible; transform: none; }
+        .btn-voltar-topo:hover { background: var(--acento-cheio); border-color: var(--acento-cheio); color: #fff; }
+
+        /* ---------------------------------------------------- triagem */
+
+        .triagem {
+            position: fixed; inset: 0; z-index: 100;
+            background: rgba(18,20,42,.42); backdrop-filter: blur(4px);
+            display: flex; align-items: flex-start; justify-content: center;
+            padding: 24px 16px; overflow-y: auto; overscroll-behavior: contain;
+        }
+        [data-tema="escuro"] .triagem { background: rgba(0,0,0,.62); }
+        .triagem-painel {
+            width: 100%; max-width: 448px; margin: auto;
+            background: var(--superf-2); border: 1px solid var(--linha);
+            border-radius: var(--r-xl); padding: 20px 22px 16px;
+            box-shadow: var(--sombra-lg);
+        }
+        .triagem-painel:focus { outline: 0; }
+        .triagem-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .triagem-progresso { font-size: 12px; font-weight: 550; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+        .triagem-sair { width: 30px; height: 30px; border-radius: var(--r-sm); border: 1px solid var(--linha); color: var(--tinta-2); display: inline-flex; align-items: center; justify-content: center; }
+        .triagem-sair:hover { background: var(--hover); color: var(--tinta); }
+        .triagem-barra { height: 4px; border-radius: 2px; background: var(--superf-1); margin-bottom: 22px; overflow: hidden; }
+        .triagem-barra-fill { height: 100%; background: var(--marca); transition: width .2s; }
+
+        .triagem-corpo { margin-bottom: 18px; }
+        .triagem-cabecalho { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+        .triagem-avatar { width: 54px; height: 54px; font-size: 17px; }
+        .triagem-user { font-size: 19px; font-weight: 700; letter-spacing: -.015em; word-break: break-all; }
+        .triagem-selos { display: flex; align-items: center; gap: 7px; margin-top: 4px; flex-wrap: wrap; }
+        .triagem-badge { font-size: 11px; font-weight: 550; padding: 2px 9px; border-radius: 999px; background: var(--superf-1); color: var(--tinta-2); }
+        .triagem-fatos { list-style: none; font-size: 13px; color: var(--tinta-2); line-height: 1.75; background: var(--superf-1); border-radius: var(--r-md); padding: 11px 13px; }
+        .triagem-fatos li { padding-left: 13px; text-indent: -13px; }
+        .triagem-fatos li::before { content: "— "; color: var(--tinta-3); }
+
+        .triagem-acoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-bottom: 14px; }
+        .triagem-btn {
+            display: flex; flex-direction: column; align-items: center; gap: 5px;
+            padding: 11px 6px; font-size: 12.5px; font-weight: 600; color: var(--tinta-2);
+            border: 1px solid var(--linha); border-radius: var(--r-md); transition: all .15s;
+        }
+        .triagem-btn:hover { background: var(--hover); color: var(--tinta); }
+        .triagem-btn kbd { font-family: inherit; font-size: 10px; font-weight: 450; letter-spacing: .04em; text-transform: uppercase; color: var(--tinta-3); }
+        .triagem-btn-abrir, .triagem-btn-principal { background: var(--acento-cheio); border-color: var(--acento-cheio); color: #fff; }
+        .triagem-btn-abrir:hover, .triagem-btn-principal:hover { background: var(--acento-cheio); color: #fff; filter: brightness(1.08); }
+        .triagem-btn-abrir kbd { color: rgba(255,255,255,.85); }
+        .triagem-btn-unfollow:hover { background: var(--ok-bg); border-color: var(--ok-bg); color: var(--ok-tx); }
+        .triagem-btn-unfollow:hover kbd { color: var(--ok-tx); }
+        .triagem-btn-principal { grid-column: 1 / -1; flex-direction: row; justify-content: center; width: 100%; }
+
+        .triagem-rodape { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--linha); padding-top: 11px; }
+        .triagem-voltar { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--tinta-2); }
+        .triagem-voltar:hover:not(:disabled) { color: var(--tinta); }
+        .triagem-voltar:disabled { opacity: .38; cursor: not-allowed; }
+        .triagem-dica { font-size: 11px; color: var(--tinta-3); text-align: right; }
+
+        .triagem-fim-icone { display: flex; justify-content: center; color: var(--ok-tx); margin-bottom: 12px; }
+        .triagem-fim-titulo { font-size: 19px; font-weight: 700; text-align: center; margin-bottom: 8px; }
+        .triagem-fim-texto { font-size: 13.5px; color: var(--tinta-2); text-align: center; margin-bottom: 6px; }
+        .triagem-fim-nota { font-size: 12px; color: var(--tinta-3); text-align: center; margin-bottom: 20px; line-height: 1.6; }
+
+        /* ---------------------------------------------------- toast */
+
+        .toast {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+            display: flex; align-items: center; gap: 9px; max-width: min(92vw, 520px);
+            background: var(--tinta); color: var(--papel); padding: 11px 18px;
+            border-radius: var(--r-md); font-size: 13px; z-index: 200; line-height: 1.5;
+            box-shadow: var(--sombra-lg);
+            transition: opacity .25s, transform .25s;
+        }
+        .toast-erro { background: var(--risco-cheio); color: #fff; }
+        .toast-ok { background: var(--ok-cheio); color: #fff; }
+        .toast button { margin-left: 6px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+        .toast.sai { opacity: 0; transform: translateX(-50%) translateY(8px); }
+
+        /* ---------------------------------------------------- layout */
+
+        .abertura { margin-bottom: 24px; }
+
+        /* Com dados na tela o preâmbulo sai do caminho; o bloco só volta quando há
+           um export novo para guardar. */
+        body[data-estado="pronto"] .intro,
+        body[data-estado="pronto"] .dropzone { display: none; }
+        body[data-estado="pronto"][data-carga="guardada"] .abertura { display: none; }
+        body[data-estado="pronto"] .entrada {
+            background: var(--superf-2); border: 1px solid var(--acento); border-radius: var(--r-lg); padding: 12px 14px;
+        }
+        body[data-estado="pronto"] .chips { margin-top: 0; }
+        body[data-estado="pronto"] .linha-salvar { background: none; border: 0; padding: 0; margin: 10px 0 0; }
+
+        .app-corpo { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+        .conteudo, .entrada { min-width: 0; }
+        .painel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+        .solte {
+            position: fixed; inset: 12px; z-index: 150; display: none; pointer-events: none;
+            align-items: center; justify-content: center;
+            border: 2px dashed var(--acento); border-radius: var(--r-xl);
+            background: var(--acento-bg); color: var(--acento-tx); opacity: .96;
+            font-size: 20px; font-weight: 650;
+        }
+        body.arrastando .solte { display: flex; }
+
+        @media (min-width: 1000px) {
+            body { padding: 0 32px 80px; }
+            .container { max-width: 1200px; }
+
+            body[data-estado="vazio"] .abertura {
+                display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+                gap: 64px; align-items: center; padding: 64px 0 56px;
+            }
+            body[data-estado="vazio"] .intro h1 { font-size: 46px; }
+            body[data-estado="vazio"] .intro p { font-size: 16.5px; margin: 16px 0 30px; }
+            body[data-estado="vazio"] .passos li { font-size: 14.5px; }
+            /* Alvo de arrasto grande: é a ação principal da tela. */
+            body[data-estado="vazio"] .dropzone {
+                flex-direction: column; justify-content: center; text-align: center;
+                min-height: 264px; gap: 16px;
+            }
+            body[data-estado="vazio"] .dropzone-icone { width: 60px; height: 60px; border-radius: 18px; }
+            body[data-estado="vazio"] .dropzone-texto { flex: none; }
+            body[data-estado="vazio"] .dropzone-texto strong { font-size: 16.5px; }
+            body[data-estado="vazio"] .acoes-vazio { margin-top: 14px; }
+
+            body[data-estado="pronto"] .app-corpo {
+                display: grid; grid-template-columns: 272px minmax(0, 1fr);
+                gap: 32px; align-items: start;
+            }
+            /* 80px livra a barra do topo, que também é sticky. */
+            .painel {
+                position: sticky; top: 80px; max-height: calc(100vh - 96px); overflow-y: auto;
+                gap: 18px; padding: 14px 10px; background: var(--superf-2);
+                border: 1px solid var(--linha); border-radius: var(--r-lg); box-shadow: var(--sombra-sm);
+            }
+            .painel .stats-bar { grid-template-columns: 1fr; gap: 2px; }
+            /* Em coluna o cartão vira item de navegação: rótulo à esquerda, número
+               à direita. */
+            .painel .card-nav {
+                display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 12px;
+                align-items: baseline; padding: 10px 12px; background: none; border-color: transparent; box-shadow: none;
+            }
+            .painel .card-nav:hover { background: var(--hover); border-color: transparent; }
+            .painel .card-nav.ativo { background: var(--acento-bg); border-color: transparent; box-shadow: inset 3px 0 0 var(--acento); }
+            .painel .card-nav-rotulo { min-height: 0; font-size: 13.5px; color: var(--tinta); }
+            .painel .card-nav-valor { display: contents; }
+            .painel .card-nav .number { grid-column: 2; grid-row: 1; font-size: 17px; }
+            .painel .card-nav .nota { grid-column: 1 / -1; grid-row: 2; font-size: 12px; }
+            .painel .card-nav .trilho { grid-column: 1 / -1; grid-row: 3; margin-top: 6px; background: var(--linha); }
+            .painel .contexto, .painel #linha-do-tempo { padding: 0 12px; }
+            .timeline { flex-direction: column; gap: 2px; }
+            .timeline-item { background: none; padding: 3px 0; }
+            .timeline-item.atual { background: none; }
+
+            .guia-corpo { max-width: none; columns: 2; column-gap: 56px; }
+            .guia-corpo .destaque, .guia-corpo .caminho, .guia-corpo ul { break-inside: avoid; }
+            .guia-passo { break-after: avoid; }
+
+            .toolbar { position: sticky; top: 59px; z-index: 5; }
+
+            body[data-estado="pronto"] .entrada {
+                display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap;
+            }
+            body[data-estado="pronto"] .linha-salvar { margin: 0; align-items: center; gap: 8px 12px; }
+            body[data-estado="pronto"] .linha-salvar label { flex-direction: row; align-items: center; gap: 10px; }
+            body[data-estado="pronto"] .linha-salvar-nota { flex-basis: auto; order: -1; }
+        }
+
+        /* O rótulo só entra quando sobra largura. */
+        @media (min-width: 1200px) {
+            .users-grid {
+                display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+                border-radius: 0 0 var(--r-lg) var(--r-lg); overflow: clip;
+            }
+            .users-grid > :not(.user-card) { grid-column: 1 / -1; }
+            .user-card:nth-child(2) { border-top: 0; }
+            .user-card:nth-child(odd) { border-right: 1px solid var(--linha); }
+            .user-card:last-child { border-radius: 0; }
+        }
+
+        /* Tela larga: a página cresce e o rótulo dos botões volta a caber. */
+        @media (min-width: 1440px) {
+            .container { max-width: 1320px; }
+            .btn-acao { padding: 0 11px; }
+            .btn-acao span { display: inline; }
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 0 14px 88px; }
+            .barra-topo { gap: 8px; }
+            .barra-topo-acoes { gap: 6px; }
+            .intro h1 { font-size: 28px; }
+            .stats-bar { grid-template-columns: 1fr 1fr; }
+            .dropzone { flex-wrap: wrap; }
+            .dropzone-acao { width: 100%; text-align: center; }
+            .campo-busca kbd { display: none; }
+            .btn-topo { width: 34px; padding: 0; }
+            .btn-topo > .btn-topo-texto, .selo-extra { display: none; }
+            .card-topo { flex-wrap: wrap; gap: 0 8px; }
+            .user-card { flex-wrap: nowrap; padding: 11px 12px; }
+            body[data-estado="pronto"] .marca-nome { display: none; }
+            .btn-triagem { width: 100%; }
+            .triagem-dica { display: none; }
+            .btn-voltar-topo { right: 16px; bottom: 84px; }
+        }
+        @media (max-width: 420px) {
+            .selo { display: none; }
+            .marca-nome { font-size: 14px; }
+        }
+
+        /* Troca de tema em fade, sem o clarão de um quadro para o outro. */
+        ::view-transition-old(root), ::view-transition-new(root) {
+            animation-duration: .45s; animation-timing-function: ease-in-out;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
+            ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+        }
+    </style>
+</head>
+<body data-estado="vazio" data-arquivos="nao">
+    <span id="topo"></span>
+    <noscript>
+        <p class="sem-js">Este app roda inteiro no seu navegador e precisa de JavaScript ativado. ·
+        This app runs entirely in your browser and needs JavaScript enabled.</p>
+    </noscript>
+    <div class="container">
+        <header class="barra-topo">
+            <div class="marca" tabindex="-1">
+                <span class="marca-icone" id="marca-icone"></span>
+                <span class="marca-nome">Verifica Seguidores</span>
+            </div>
+            <div class="barra-topo-acoes">
+                <span class="selo" id="selo-modo" hidden></span>
+                <button type="button" id="btnNovoExport" class="btn-topo so-com-dados" aria-label="Carregar novo export" data-i18n-attr="aria-label:novoExport">
+                    <span id="icone-novo"></span><span class="btn-topo-texto" data-i18n="novoExport">Novo export</span>
+                </button>
+                <details class="menu" id="menuDados">
+                    <summary class="btn-topo" aria-label="Seus dados" data-i18n-attr="aria-label:dados"><span id="icone-dados"></span><span class="btn-topo-texto" data-i18n="dados">Dados</span></summary>
+                    <div class="menu-itens">
+                        <button type="button" id="btnExportarBackup" class="menu-item"><span data-i18n="backup.baixar">Baixar backup</span></button>
+                        <label class="menu-item">
+                            <span id="icone-restaurar"></span><span data-i18n="backup.restaurar">Restaurar backup</span>
+                            <input type="file" id="inputImportarBackup" class="so-leitor" accept=".json">
+                        </label>
+                        <button type="button" id="btnResetHistory" class="menu-item perigo" hidden></button>
+                    </div>
+                </details>
+                <div class="idiomas" role="group" aria-label="Idioma" data-i18n-attr="aria-label:idioma">
+                    <button type="button" data-idioma="pt" lang="pt-BR" aria-pressed="true">PT</button>
+                    <button type="button" data-idioma="en" lang="en" aria-pressed="false">EN</button>
+                </div>
+                <button id="btnTema" class="btn-icone" aria-label="Alternar tema"></button>
+            </div>
+        </header>
+
+        <div id="faixa-exemplo"></div>
+
+        <div class="abertura">
+            <section class="intro">
+                <h1 data-i18n="intro.titulo">Quem não te segue <span class="grifo">de volta</span></h1>
+                <p data-i18n="intro.texto">Do export que o Instagram te dá, lido no seu computador. Sem login, sem upload.</p>
+                <ol class="passos so-vazio">
+                    <li><b>1</b><span data-i18n="passo1">Peça o export ao Instagram (<button type="button" id="btnAbrirGuia" class="btn-link">como pedir</button>)</span></li>
+                    <li><b>2</b><span data-i18n="passo2">Arraste o .zip aqui, sem descompactar</span></li>
+                    <li><b>3</b><span data-i18n="passo3">Veja quem segue, quem não segue e decida</span></li>
+                </ol>
+            </section>
+
+            <div class="entrada">
+                <label class="dropzone" id="dropzone">
+                    <input type="file" id="arquivosInput" accept=".zip,.json,application/json,application/zip" multiple>
+                    <span class="dropzone-icone" id="icone-solta"></span>
+                    <span class="dropzone-texto">
+                        <strong data-i18n="dropzone.titulo">Arraste aqui o .zip do Instagram</strong>
+                        <small data-i18n="dropzone.texto">Ele é lido aqui mesmo e não sai do seu computador.</small>
+                    </span>
+                    <span class="dropzone-acao" data-i18n="dropzone.acao">Escolher arquivo</span>
+                </label>
+
+                <div class="acoes-vazio so-vazio">
+                    <button type="button" id="btnExemplo" class="btn-secundario" data-i18n="exemplo.botao">Ver com dados de exemplo</button>
+                    <span data-i18n="exemplo.texto">O export demora. Veja a tela agora.</span>
+                </div>
+
+                <div class="chips" id="chips-arquivos">
+                    <span class="chip" id="status-followers">Seguidores — aguardando</span>
+                    <span class="chip" id="status-following">Seguindo — aguardando</span>
+                </div>
+
+                <div class="linha-salvar">
+                    <label for="dataSnapshot">
+                        <span data-i18n="data.rotulo">Data do export</span>
+                        <input type="date" id="dataSnapshot" disabled>
+                        <small id="origem-data">falta a outra lista deste export</small>
+                    </label>
+                    <button id="btnSalvarSnapshot" class="btn-primario" disabled>Salvar como snapshot</button>
+                    <p class="linha-salvar-nota" data-i18n="salvar.nota">Com dois exports, dá para ver quem deixou de seguir.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="app-corpo">
+            <aside class="painel so-com-dados" aria-label="Resumo e navegação" data-i18n-attr="aria-label:painel">
+                <div class="contexto" id="contexto"></div>
+                <div class="stats-bar" id="stats-bar"></div>
+                <div id="linha-do-tempo"></div>
+            </aside>
+
+            <main class="conteudo">
+                <div class="cabeca-lista so-com-dados">
+                    <div>
+                        <h2 id="aba-titulo" tabindex="-1"></h2>
+                        <p class="aba-descricao" id="aba-descricao"></p>
+                    </div>
+                    <button type="button" id="btnTriagem" class="btn-triagem" title="Revisar um por um, com teclado" data-i18n-attr="title:triagem"><span data-i18n="triagem">Revisar um a um</span></button>
+                </div>
+
+                <div class="lista so-com-dados">
+                    <div class="toolbar">
+                        <label class="campo-busca">
+                            <span id="icone-busca"></span>
+                            <input type="search" id="searchInput" class="search-input" placeholder="Buscar perfil" aria-label="Buscar perfil" data-i18n-attr="placeholder:busca;aria-label:busca" autocomplete="off" spellcheck="false" disabled>
+                            <kbd title="Atalho de teclado" data-i18n-attr="title:atalho">/</kbd>
+                        </label>
+                        <select id="ordenacao" aria-label="Ordenar por" data-i18n-attr="aria-label:ordenar">
+                            <option value="recente" data-i18n="ordem.recente">Mais recente</option>
+                            <option value="antigo" data-i18n="ordem.antigo">Mais antigo</option>
+                            <option value="alfabetica">A–Z</option>
+                        </select>
+                    </div>
+                    <div class="users-grid" id="users-grid"></div>
+                </div>
+                <nav class="pagination-container so-com-dados" id="pagination-controls" aria-label="Páginas da lista" data-i18n-attr="aria-label:paginas"></nav>
+            </main>
+        </div>
+
+        <details class="guia" id="guia">
+            <summary data-i18n="guia.titulo">Como pegar seus dados no Instagram</summary>
+            <div class="guia-corpo" data-i18n="guia.corpo">
+                <span class="guia-passo">1. Peça o export</span>
+                <p>No app do Instagram ou em <code>accountscenter.instagram.com</code>:</p>
+                <div class="caminho">
+                    Perfil → Menu ☰ → <strong>Central de Contas</strong><br>
+                    → Suas informações e permissões<br>
+                    → <strong>Baixar suas informações</strong><br>
+                    → Criar exportação → <strong>Exportar para o dispositivo</strong>
+                </div>
+                <p>Nas opções, escolha:</p>
+                <ul>
+                    <li>Informações: <strong>apenas "Seguidores e seguindo"</strong></li>
+                    <li>Intervalo de datas: <strong>Todo o período</strong></li>
+                    <li>Formato: <strong>JSON</strong></li>
+                </ul>
+                <div class="destaque">
+                    Os dois que mais dão errado: escolher <strong>HTML</strong> em vez de JSON
+                    (o app não lê) e escolher um <strong>intervalo curto</strong> de datas, que
+                    corta seguidores antigos e faz parecer que deixaram de te seguir.
+                    Marcar só "Seguidores e seguindo" também faz o arquivo sair em minutos,
+                    não em horas.
+                </div>
+
+                <span class="guia-passo">2. Baixe o .zip quando o aviso chegar</span>
+                <p>
+                    O Instagram avisa por notificação ou e-mail quando o arquivo fica pronto —
+                    costuma levar de alguns minutos a algumas horas. Baixe o <code>.zip</code> e
+                    pode deixar do jeito que está.
+                </p>
+
+                <span class="guia-passo">3. Arraste o .zip para esta página</span>
+                <p>
+                    Não precisa descompactar: o app encontra sozinho os arquivos de seguidores
+                    e de seguindo lá dentro. Se preferir descompactar, os arquivos estão em
+                    <code>connections/followers_and_following/</code> — envie
+                    <code>followers_1.json</code> (e os <code>_2</code>, <code>_3</code>… se
+                    existirem) junto com <code>following.json</code>, todos de uma vez.
+                </p>
+                <p>
+                    Nada é copiado nem enviado para servidor nenhum: o navegador lê o conteúdo
+                    e a análise acontece aí mesmo, na sua máquina.
+                </p>
+
+                <div class="destaque">
+                    <strong>Repita daqui a algumas semanas.</strong> Com um export só, o app
+                    consegue dizer quem não te segue de volta. Quem deixa de seguir simplesmente some
+                    da lista, então isso só aparece comparando dois exports de datas diferentes.
+                </div>
+            </div>
+        </details>
+
+        <footer class="rodape">
+            <p class="rodape-destaque">
+                <span id="icone-escudo"></span>
+                <span data-i18n="rodape.destaque"><strong>Nada sai do seu computador.</strong> Sem upload, sem cookies, sem analytics.</span>
+            </p>
+            <details class="rodape-detalhes">
+                <summary data-i18n="rodape.titulo">Privacidade, em detalhe</summary>
+                <ul data-i18n="rodape.itens">
+                    <li>
+                        <strong>Onde ficam seus dados.</strong> No armazenamento do próprio
+                        navegador, na sua máquina. Limpar os dados de navegação apaga tudo —
+                        use o botão de backup se quiser guardar o histórico.
+                    </li>
+                    <li>
+                        <strong>Isto é verificável, não é só uma promessa.</strong> O próprio
+                        arquivo traz uma política de segurança que bloqueia qualquer conexão
+                        de rede partindo da página. Abra a aba Rede do navegador e confira,
+                        ou use o app com a internet desligada.
+                    </li>
+                    <li>
+                        <strong>A lista contém dados de outras pessoas.</strong> São os @ de
+                        quem segue você e de quem você segue, e eles não escolheram estar
+                        nisso. Por rodar só na sua máquina, ninguém além de você vê. Não
+                        redistribua a lista.
+                    </li>
+                    <li>
+                        <strong>Sem nuvem.</strong> O app é um arquivo no seu computador. Não há
+                        servidor, conta nem site por trás dele. O único link para fora é o de
+                        abrir um perfil no Instagram, quando você clica.
+                    </li>
+                    <li>
+                        <strong>Sem vínculo com a Meta.</strong> Este projeto não é afiliado,
+                        patrocinado nem endossado pelo Instagram ou pela Meta. Ele nunca se
+                        conecta ao Instagram: apenas lê o arquivo que a própria Meta entrega
+                        a você quando você pede seus dados.
+                    </li>
+                </ul>
+            </details>
+        </footer>
+    </div>
+
+    <button type="button" id="btnTopo" class="btn-voltar-topo" aria-label="Voltar ao topo" title="Voltar ao topo" data-i18n-attr="aria-label:topo;title:topo"></button>
+    <div class="solte" aria-hidden="true" data-i18n="solte">Solte o .zip em qualquer lugar</div>
+    <div id="toasts" role="status" aria-live="polite"></div>
+
+    <script type="module" src="src/app.js"></script>
+</body>
+</html>

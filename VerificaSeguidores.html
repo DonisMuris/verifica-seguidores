@@ -1,0 +1,4077 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <!-- Arquivo gerado por build.js. Não edite aqui: edite src/ e rode "node build.js". -->
+    <title>Verifica Seguidores — quem não te segue de volta</title>
+    <meta name="description" content="Descubra quem não te segue de volta no Instagram a partir do export oficial. Sem login e sem enviar nada: tudo roda no seu navegador.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Verifica Seguidores">
+    <meta property="og:description" content="Quem não te segue de volta, lido do export oficial do Instagram. Sem login, sem rede, tudo no navegador.">
+    <meta property="og:image" content="https://donismuris.github.io/verifica-seguidores/preview.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#EFF1F6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0F1117" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366F1'/%3E%3Cstop offset='1' stop-color='%234F46E5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='24' height='24' rx='6' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.8'%3E%3Ccircle cx='9.3' cy='12' r='4.6'/%3E%3Ccircle cx='14.7' cy='12' r='4.6'/%3E%3C/g%3E%3C/svg%3E">
+    <script>
+        // Roda antes de qualquer pintura: sem isto, abrir no modo escuro pisca
+        // branco por um quadro. Fica solto no head de proposito.
+        (() => {
+            const salvo = (() => { try { return localStorage.getItem('verificaSeguidores.tema'); } catch { return null; } })();
+            const escuro = salvo ? salvo === 'escuro'
+                : window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+            if (escuro) document.documentElement.dataset.tema = 'escuro';
+        })();
+    </script>
+    <style>
+        /* ================================================================
+           Tokens. O tema escuro troca só estes valores; nenhuma regra abaixo
+           sabe que ele existe. Identidade: neutros levemente frios e um acento
+           índigo, com gradiente só na marca e no grifo do título.
+           ================================================================ */
+        :root {
+            --tinta:     #12142a;
+            --tinta-2:   #4a4f68;
+            --tinta-3:   #61667f;
+            --linha:     #e3e6ef;
+            --papel:     #eff1f6;
+            --superf-1:  #e7eaf2;   /* preenchimento discreto */
+            --superf-2:  #fbfbfd;   /* cartão */
+            --hover:     #eceef6;
+
+            --acento:      #4f46e5;
+            --acento-bg:   #eef0ff;
+            --acento-tx:   #4338ca;
+            --risco:       #c02a22;
+            --risco-bg:    #fdecea;
+            --risco-tx:    #a32019;
+            --alerta-bg:   #fdf3e2;
+            --alerta-tx:   #8a5205;
+            --ok-bg:       #e6f6ee;
+            --ok-tx:       #146c3e;
+
+            /* Preenchimentos que levam texto branco. Não mudam no escuro: o acento
+               claro daquele tema não dá contraste AA com branco. */
+            --acento-cheio: #4f46e5;
+            --risco-cheio:  #c02a22;
+            --ok-cheio:     #146c3e;
+            /* Borda de controle (campo, botão): precisa de 3:1 contra o fundo. */
+            --linha-forte:  #8a8fa6;
+
+            --marca:  linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            --grifo:  linear-gradient(120deg, #4f46e5 0%, #7c3aed 100%);
+            --brilho: rgba(99, 102, 241, .13);
+
+            --r-sm: 8px;
+            --r-md: 12px;
+            --r-lg: 16px;
+            --r-xl: 20px;
+            --sombra-sm: 0 1px 2px rgba(18,20,42,.05);
+            --sombra:    0 1px 2px rgba(18,20,42,.04), 0 8px 24px -12px rgba(18,20,42,.14);
+            --sombra-lg: 0 20px 48px -16px rgba(18,20,42,.28);
+            color-scheme: light;
+        }
+
+        [data-tema="escuro"] {
+            --tinta:     #e9ebf3;
+            --tinta-2:   #a4a9be;
+            --tinta-3:   #8e93ab;
+            --linha:     #262a39;
+            --papel:     #0e1016;
+            --superf-1:  #1b1f2c;
+            --superf-2:  #151823;
+            --hover:     #1f2331;
+
+            --acento:      #818cf8;
+            --acento-bg:   #1d2042;
+            --acento-tx:   #aab6fd;
+            --risco:       #f0817a;
+            --risco-bg:    #35201f;
+            --risco-tx:    #f2938c;
+            --alerta-bg:   #322614;
+            --alerta-tx:   #e8b665;
+            --ok-bg:       #132c1f;
+            --ok-tx:       #7fcea0;
+            --linha-forte: #5d6380;
+
+            --grifo:  linear-gradient(120deg, #a5b4fc 0%, #c4b5fd 100%);
+            --brilho: rgba(129, 140, 248, .10);
+            --sombra-sm: none;
+            --sombra:    0 1px 0 rgba(255,255,255,.02);
+            --sombra-lg: 0 20px 48px -12px rgba(0,0,0,.6);
+            color-scheme: dark;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--papel);
+            color: var(--tinta);
+            font-family: Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+            font-size: 14px;
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+            padding: 0 20px 96px;
+        }
+        /* Um brilho suave no alto da página: a única decoração da interface. */
+        body::before {
+            content: ""; position: fixed; inset: 0 0 auto; height: 520px; z-index: -1; pointer-events: none;
+            background: radial-gradient(60% 100% at 50% 0%, var(--brilho), transparent 70%);
+        }
+        .container { max-width: 820px; margin: 0 auto; }
+
+        button, select, input { font-family: inherit; font-size: inherit; color: inherit; }
+        button { cursor: pointer; background: none; border: 0; }
+        .icone { flex-shrink: 0; }
+        .so-leitor {
+            position: absolute; width: 1px; height: 1px; overflow: hidden;
+            clip-path: inset(50%); white-space: nowrap;
+        }
+        :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 6px; }
+
+        .sem-js {
+            margin: 16px 0 0; padding: 12px 20px; text-align: center; font-size: 14px;
+            background: var(--acento-bg); color: var(--acento-tx);
+            border: 1px solid var(--acento); border-radius: 12px;
+        }
+        #topo { position: absolute; top: 0; height: 1px; width: 1px; }
+
+        /* Enquanto não há dados, tudo que depende de análise fica fora do caminho:
+           a tela inteira é o passo "traga seus arquivos". */
+        body[data-estado="vazio"] .so-com-dados { display: none; }
+        body[data-estado="pronto"] .so-vazio { display: none; }
+        body[data-arquivos="nao"] .linha-salvar { display: none; }
+        body[data-arquivos="nao"] .chips { display: none; }
+
+        /* ---------------------------------------------------- barra do topo */
+
+        .barra-topo {
+            position: sticky; top: 0; z-index: 40;
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 12px 0; margin-bottom: 24px;
+            background: color-mix(in srgb, var(--papel) 82%, transparent);
+            backdrop-filter: saturate(1.4) blur(12px);
+            border-bottom: 1px solid var(--linha);
+        }
+        .marca { display: flex; align-items: center; gap: 10px; min-width: 0; border-radius: var(--r-sm); }
+        .marca:focus { outline: 0; }
+        .marca-icone {
+            width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+            background: var(--marca); color: #fff; box-shadow: 0 4px 12px -4px rgba(99,102,241,.6);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .marca-nome { font-size: 15px; font-weight: 650; letter-spacing: -.015em; white-space: nowrap; }
+        .barra-topo-acoes { display: flex; align-items: center; gap: 8px; }
+
+        .selo {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 12px; font-weight: 550; padding: 5px 11px; border-radius: 999px;
+            white-space: nowrap;
+        }
+        .selo[hidden] { display: none; }
+        .selo-neutro { background: var(--superf-1); color: var(--tinta-2); }
+        .selo-ok { background: var(--ok-bg); color: var(--ok-tx); }
+
+        .btn-icone, .btn-topo {
+            height: 34px; border-radius: 10px; border: 1px solid var(--linha);
+            background: var(--superf-2); color: var(--tinta-2); box-shadow: var(--sombra-sm);
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: background .15s, color .15s, border-color .15s;
+        }
+        .btn-icone { width: 34px; }
+        .btn-icone:hover, .btn-topo:hover { background: var(--hover); color: var(--tinta); }
+        .btn-icone.ok { background: var(--ok-bg); color: var(--ok-tx); border-color: var(--ok-bg); }
+        .btn-topo {
+            gap: 7px; padding: 0 12px; font-size: 13px; font-weight: 550; color: var(--tinta);
+            white-space: nowrap; cursor: pointer;
+        }
+        .btn-topo > span, .menu-item > span { display: inline-flex; }
+
+        .idiomas {
+            display: inline-flex; padding: 3px; gap: 2px; height: 34px;
+            border: 1px solid var(--linha); border-radius: 10px; background: var(--superf-2); box-shadow: var(--sombra-sm);
+        }
+        .idiomas button {
+            padding: 0 9px; border-radius: 7px; font-size: 12px; font-weight: 650; letter-spacing: .03em;
+            color: var(--tinta-3); transition: background .15s, color .15s;
+        }
+        .idiomas button:hover { color: var(--tinta); }
+        .idiomas button[aria-pressed="true"] { background: var(--acento-bg); color: var(--acento-tx); }
+
+        .menu { position: relative; }
+        .menu > summary { list-style: none; }
+        .menu > summary::-webkit-details-marker { display: none; }
+        .menu[open] > summary { background: var(--hover); }
+        .menu-itens {
+            position: absolute; right: 0; top: calc(100% + 8px); z-index: 50; min-width: 228px;
+            background: var(--superf-2); border: 1px solid var(--linha); border-radius: var(--r-md);
+            box-shadow: var(--sombra-lg); padding: 6px;
+        }
+        .menu-item {
+            display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+            padding: 9px 11px; border-radius: var(--r-sm); font-size: 13px; color: var(--tinta); cursor: pointer;
+        }
+        .menu-item[hidden] { display: none; }
+        .menu-item:hover { background: var(--hover); }
+        .menu-item:focus-within { outline: 2px solid var(--acento); outline-offset: -2px; }
+        .menu-item.perigo { color: var(--risco-tx); }
+        .menu-item.perigo:hover { background: var(--risco-bg); }
+
+        /* ---------------------------------------------------- abertura */
+
+        .intro h1 { font-size: 30px; font-weight: 700; letter-spacing: -.035em; line-height: 1.12; }
+        .grifo { white-space: nowrap; background: var(--grifo); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .intro p { font-size: 15px; color: var(--tinta-2); margin: 12px 0 24px; max-width: 44ch; }
+
+        .passos { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+        .passos li { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--tinta-2); }
+        .passos li b {
+            width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+            background: var(--acento-bg); color: var(--acento-tx); font-size: 12px; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .btn-link { color: var(--acento-tx); text-decoration: underline; text-underline-offset: 3px; padding: 0; }
+        .btn-link:hover { color: var(--tinta); }
+
+        /* ---------------------------------------------------- entrada de arquivos */
+
+        .dropzone {
+            display: flex; align-items: center; gap: 14px; cursor: pointer; position: relative;
+            border: 1.5px dashed var(--linha-forte); border-radius: var(--r-xl);
+            background: var(--superf-2); padding: 20px; box-shadow: var(--sombra);
+            transition: border-color .15s, background .15s, transform .15s;
+        }
+        .dropzone:hover { border-color: var(--acento); transform: translateY(-1px); }
+        .dropzone.arrastando { border-color: var(--acento); background: var(--acento-bg); }
+        /* Escondido da vista, não do teclado. */
+        .dropzone input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+        .dropzone:focus-within { outline: 2px solid var(--acento); outline-offset: 3px; }
+        .dropzone-icone {
+            width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
+            background: var(--acento-bg); color: var(--acento-tx);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .dropzone-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .dropzone-texto strong { font-size: 14.5px; font-weight: 650; }
+        .dropzone-texto small { font-size: 12.5px; color: var(--tinta-3); line-height: 1.5; }
+        .dropzone-acao {
+            flex-shrink: 0; background: var(--acento-cheio); color: #fff;
+            padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+            box-shadow: 0 6px 16px -8px rgba(79,70,229,.7);
+        }
+        .acoes-vazio { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+        .acoes-vazio span { flex: 1; min-width: 170px; font-size: 12.5px; color: var(--tinta-3); line-height: 1.5; }
+        .btn-secundario {
+            flex-shrink: 0; display: inline-flex; align-items: center;
+            background: var(--superf-2); color: var(--tinta);
+            border: 1px solid var(--linha-forte); border-radius: 10px;
+            padding: 10px 18px; font-size: 13.5px; font-weight: 600;
+            transition: border-color .15s, color .15s;
+        }
+        .btn-secundario:hover { border-color: var(--acento); color: var(--acento-tx); }
+
+        .chips { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 12px; }
+        .chip {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 12px; color: var(--tinta-3);
+            background: var(--superf-1); border-radius: 999px; padding: 4px 12px;
+        }
+        .chip.carregado { background: var(--ok-bg); color: var(--ok-tx); font-weight: 550; }
+
+        .linha-salvar {
+            display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap;
+            background: var(--superf-2); border: 1px solid var(--linha); border-radius: var(--r-lg);
+            padding: 14px 16px; margin: 12px 0 22px;
+        }
+        .linha-salvar label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--tinta-3); }
+        .linha-salvar input[type=date] {
+            background: var(--papel); border: 1px solid var(--linha-forte); border-radius: var(--r-sm);
+            padding: 8px 10px; font-size: 13.5px; color: var(--tinta);
+        }
+        .linha-salvar small { font-size: 11px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--tinta-3); }
+        .linha-salvar-nota { flex-basis: 100%; font-size: 12px; color: var(--tinta-3); line-height: 1.5; }
+
+        .btn-primario, .btn-triagem {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            background: var(--acento-cheio); color: #fff; padding: 10px 18px;
+            font-size: 13.5px; font-weight: 600; border-radius: 10px;
+            box-shadow: 0 6px 16px -8px rgba(79,70,229,.7); transition: filter .15s;
+        }
+        .btn-primario { flex: 1; min-width: 200px; }
+        .btn-triagem { flex-shrink: 0; padding: 9px 16px; font-size: 13px; }
+        .btn-primario:hover:not(:disabled), .btn-triagem:hover:not(:disabled) { filter: brightness(1.08); }
+        .btn-primario:disabled, .btn-triagem:disabled {
+            background: var(--superf-1); color: var(--tinta-3); box-shadow: none; cursor: not-allowed;
+        }
+
+        /* ---------------------------------------------------- resumo de contexto */
+
+        .contexto { display: flex; gap: 0 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--tinta-3); }
+        .contexto span:not(:last-child)::after { content: " ·"; }
+        .contexto b { color: var(--tinta-2); font-weight: 650; font-variant-numeric: tabular-nums; }
+
+        /* ---------------------------------------------------- cartões-navegação
+           Os cartões de métrica SÃO as abas: um controle só para o número e o
+           filtro. */
+
+        .stats-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); gap: 10px; }
+        .card-nav {
+            display: flex; flex-direction: column; text-align: left;
+            background: var(--superf-2); border: 1px solid var(--linha);
+            border-radius: var(--r-md); padding: 13px 15px; box-shadow: var(--sombra-sm);
+            transition: border-color .15s, background .15s;
+        }
+        .card-nav:hover { border-color: var(--linha-forte); }
+        .card-nav.ativo { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento); }
+        .card-nav-rotulo { font-size: 12.5px; color: var(--tinta-2); line-height: 1.35; min-height: 2.7em; }
+        .card-nav.ativo .card-nav-rotulo { color: var(--tinta); font-weight: 600; }
+        .card-nav-valor { display: flex; align-items: baseline; gap: 7px; }
+        .card-nav .number { font-size: 24px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+        .card-nav.ativo .number { color: var(--acento-tx); }
+        .card-nav .nota { font-size: 11.5px; color: var(--tinta-3); }
+        .trilho { height: 4px; border-radius: 2px; background: var(--superf-1); margin-top: 9px; overflow: hidden; }
+        .trilho > i { display: block; height: 100%; border-radius: 2px; background: var(--marca); }
+
+        .cabeca-lista { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; margin-bottom: 14px; }
+        .cabeca-lista > div { flex: 1; min-width: 240px; }
+        .cabeca-lista h2 { font-size: 21px; font-weight: 700; letter-spacing: -.025em; line-height: 1.3; scroll-margin-top: 80px; }
+        .cabeca-lista h2:focus { outline: 0; }
+        .cabeca-lista h2 span { color: var(--tinta-3); font-weight: 450; font-variant-numeric: tabular-nums; margin-left: 8px; }
+        .aba-descricao { font-size: 13px; color: var(--tinta-2); line-height: 1.6; max-width: 100ch; margin-top: 4px; }
+        .aba-descricao em { color: var(--tinta-3); font-style: normal; }
+
+        /* ---------------------------------------------------- faixa do exemplo */
+
+        .faixa-exemplo {
+            display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap;
+            background: var(--acento-bg); color: var(--acento-tx);
+            border-radius: var(--r-md); padding: 10px 14px; margin-bottom: 20px;
+            font-size: 12.5px;
+        }
+        .faixa-exemplo strong { font-weight: 650; }
+        .faixa-exemplo p { flex: 1; min-width: 200px; line-height: 1.5; }
+        .faixa-exemplo button {
+            flex-shrink: 0; background: var(--superf-2); color: var(--tinta);
+            border: 1px solid var(--linha); border-radius: var(--r-sm);
+            padding: 6px 13px; font-size: 12.5px; font-weight: 550;
+        }
+        .faixa-exemplo button:hover { background: var(--hover); }
+
+        .timeline-title { font-size: 11px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-3); margin-bottom: 8px; }
+        .timeline { display: flex; gap: 6px; flex-wrap: wrap; list-style: none; }
+        .timeline-item {
+            display: inline-flex; align-items: center; gap: 7px;
+            font-size: 12.5px; color: var(--tinta-2); font-variant-numeric: tabular-nums;
+            background: var(--superf-1); border-radius: 999px; padding: 4px 11px;
+        }
+        .timeline-item.atual { background: var(--acento-bg); color: var(--acento-tx); font-weight: 600; }
+        .timeline-nota { font-size: 12px; color: var(--tinta-3); line-height: 1.5; margin-top: 8px; }
+
+        /* ---------------------------------------------------- lista */
+
+        .lista {
+            border: 1px solid var(--linha); border-radius: var(--r-lg);
+            background: var(--superf-2); box-shadow: var(--sombra);
+        }
+        .toolbar {
+            display: flex; gap: 8px; align-items: center; padding: 10px;
+            border-bottom: 1px solid var(--linha); border-radius: var(--r-lg) var(--r-lg) 0 0;
+            background: var(--superf-2);
+        }
+        .campo-busca {
+            display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; height: 38px;
+            padding: 0 12px; border: 1px solid var(--linha); border-radius: 10px;
+            background: var(--papel); color: var(--tinta-3); transition: border-color .15s;
+        }
+        .campo-busca:hover { border-color: var(--linha-forte); }
+        .campo-busca:focus-within, .toolbar select:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+        .campo-busca > span { display: inline-flex; }
+        .search-input { flex: 1; min-width: 0; background: none; border: 0; color: var(--tinta); }
+        .search-input::placeholder { color: var(--tinta-3); }
+        .search-input:focus { outline: 0; }
+        .campo-busca kbd {
+            font-family: inherit; font-size: 11px; line-height: 1; padding: 3px 6px;
+            border: 1px solid var(--linha); border-radius: 5px; color: var(--tinta-3); background: var(--superf-2);
+        }
+        .campo-busca:focus-within kbd { visibility: hidden; }
+        .toolbar select {
+            height: 38px; padding: 0 10px; border: 1px solid var(--linha); border-radius: 10px;
+            background: var(--papel); color: var(--tinta); font-size: 13px; flex-shrink: 0;
+        }
+
+        .user-card {
+            display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap;
+            padding: 11px 14px; border-top: 1px solid var(--linha);
+            transition: background .15s;
+        }
+        .user-card:first-child { border-top: 0; }
+        .user-card:last-child { border-radius: 0 0 var(--r-lg) var(--r-lg); }
+        .user-card:hover { background: var(--hover); }
+
+        /* Cor do monograma derivada do @ (--h): a mesma pessoa tem sempre a mesma. */
+        .avatar, .triagem-avatar {
+            --h: 240;
+            border-radius: 50%; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 650; letter-spacing: .02em;
+            background: hsl(var(--h) 70% 94%); color: hsl(var(--h) 45% 34%);
+        }
+        [data-tema="escuro"] .avatar, [data-tema="escuro"] .triagem-avatar {
+            background: hsl(var(--h) 30% 20%); color: hsl(var(--h) 70% 82%);
+        }
+        .avatar { width: 38px; height: 38px; font-size: 12.5px; }
+
+        .card-info { flex: 1; min-width: 0; }
+        .card-topo { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .user-link { text-decoration: none; color: var(--tinta); font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        a.user-link:hover { color: var(--acento-tx); }
+
+        .badge { font-size: 11px; font-weight: 550; padding: 2px 9px; border-radius: 999px; white-space: nowrap; background: var(--alerta-bg); color: var(--alerta-tx); }
+
+        .card-meta { display: flex; flex-wrap: wrap; gap: 0 7px; font-size: 12px; color: var(--tinta-3); margin-top: 1px; }
+        .card-meta span:not(:last-child)::after { content: " ·"; }
+
+        .card-acoes { display: flex; gap: 6px; flex-shrink: 0; }
+        .card-acoes .btn-icone { width: 32px; height: 32px; box-shadow: none; }
+        .btn-acao {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px;
+            min-width: 32px; border: 1px solid var(--linha); border-radius: 9px;
+            font-size: 12.5px; font-weight: 550; color: var(--tinta-2); white-space: nowrap;
+            text-decoration: none; transition: background .15s, color .15s, border-color .15s;
+        }
+        .btn-acao:hover { background: var(--hover); color: var(--tinta); }
+        .btn-resolver:hover { background: var(--ok-bg); color: var(--ok-tx); border-color: var(--ok-bg); }
+        .btn-acao span { display: none; }
+
+        .pagination-container { display: flex; justify-content: center; align-items: center; gap: 4px; margin-top: 20px; flex-wrap: wrap; }
+        .pagination-button {
+            min-width: 34px; height: 34px; padding: 0 9px; border-radius: 10px;
+            font-size: 13px; color: var(--tinta-2); font-variant-numeric: tabular-nums;
+            display: inline-flex; align-items: center; justify-content: center; transition: background .15s;
+        }
+        .pagination-button:hover:not(:disabled) { background: var(--superf-2); color: var(--tinta); }
+        .pagination-button.active { background: var(--acento-cheio); color: #fff; font-weight: 600; }
+        .pagination-button:disabled { opacity: .35; cursor: not-allowed; }
+        .reticencias { color: var(--tinta-3); padding: 0 2px; }
+        .status-message { padding: 52px 24px; text-align: center; color: var(--tinta-3); font-size: 13.5px; line-height: 1.7; }
+        .status-message strong { display: block; color: var(--tinta); font-size: 15px; font-weight: 650; margin-bottom: 4px; }
+
+        /* ---------------------------------------------------- guia */
+
+        .guia {
+            background: var(--superf-2); border: 1px solid var(--linha); border-radius: var(--r-lg);
+            margin: 32px 0 20px; scroll-margin-top: 80px; box-shadow: var(--sombra-sm);
+        }
+        .guia > summary {
+            display: flex; align-items: center; gap: 10px; justify-content: space-between;
+            padding: 14px 18px; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none;
+        }
+        .guia > summary::-webkit-details-marker { display: none; }
+        .guia > summary::after { content: "+"; color: var(--tinta-3); font-size: 18px; font-weight: 400; line-height: 1; }
+        .guia[open] > summary::after { content: "\2013"; }
+        .guia-corpo { padding: 0 18px 22px; font-size: 13px; line-height: 1.7; color: var(--tinta-2); max-width: 66ch; }
+        .guia-passo { display: block; font-size: 13.5px; font-weight: 650; color: var(--tinta); margin: 18px 0 6px; }
+        .guia-passo:first-child { margin-top: 0; }
+        .guia-corpo p { margin-bottom: 8px; }
+        .guia-corpo strong { color: var(--tinta); font-weight: 600; }
+        .guia-corpo code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--tinta); }
+        .guia-corpo ul { list-style: none; margin: 6px 0 10px; }
+        .guia-corpo li { padding-left: 14px; text-indent: -14px; margin-bottom: 3px; }
+        .guia-corpo li::before { content: "— "; color: var(--tinta-3); }
+        .guia-corpo .destaque { background: var(--alerta-bg); color: var(--alerta-tx); border-radius: var(--r-md); padding: 12px 14px; margin: 12px 0; font-size: 12.5px; }
+        .guia-corpo .caminho { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.9; color: var(--tinta); background: var(--papel); border: 1px solid var(--linha); padding: 13px 15px; border-radius: var(--r-md); margin: 10px 0; }
+
+        /* ---------------------------------------------------- rodapé */
+
+        .rodape { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--linha); }
+        .rodape-destaque { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--tinta-2); line-height: 1.7; }
+        .rodape-destaque > span:first-child { color: var(--ok-tx); display: inline-flex; }
+        .rodape-destaque strong { color: var(--tinta); }
+        .rodape-detalhes { margin-top: 10px; }
+        .rodape-detalhes > summary {
+            font-size: 12.5px; color: var(--tinta-3); cursor: pointer;
+            list-style: none; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .rodape-detalhes > summary::-webkit-details-marker { display: none; }
+        .rodape-detalhes > summary::after { content: "+"; }
+        .rodape-detalhes[open] > summary::after { content: "\2013"; }
+        .rodape-detalhes > summary:hover { color: var(--tinta-2); }
+        .rodape-detalhes ul { list-style: none; margin-top: 12px; max-width: 68ch; }
+        .rodape-detalhes li { font-size: 12.5px; color: var(--tinta-3); line-height: 1.7; margin-bottom: 10px; }
+        .rodape-detalhes li strong { color: var(--tinta-2); font-weight: 600; }
+
+        /* ---------------------------------------------------- voltar ao topo */
+
+        .btn-voltar-topo {
+            position: fixed; right: 24px; bottom: 24px; z-index: 60;
+            width: 44px; height: 44px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--superf-2); color: var(--tinta); border: 1px solid var(--linha);
+            box-shadow: var(--sombra-lg);
+            opacity: 0; visibility: hidden; transform: translateY(12px);
+            transition: opacity .2s, transform .2s, visibility .2s, background .15s, color .15s;
+        }
+        .btn-voltar-topo.visivel { opacity: 1; visibility: visible; transform: none; }
+        .btn-voltar-topo:hover { background: var(--acento-cheio); border-color: var(--acento-cheio); color: #fff; }
+
+        /* ---------------------------------------------------- triagem */
+
+        .triagem {
+            position: fixed; inset: 0; z-index: 100;
+            background: rgba(18,20,42,.42); backdrop-filter: blur(4px);
+            display: flex; align-items: flex-start; justify-content: center;
+            padding: 24px 16px; overflow-y: auto; overscroll-behavior: contain;
+        }
+        [data-tema="escuro"] .triagem { background: rgba(0,0,0,.62); }
+        .triagem-painel {
+            width: 100%; max-width: 448px; margin: auto;
+            background: var(--superf-2); border: 1px solid var(--linha);
+            border-radius: var(--r-xl); padding: 20px 22px 16px;
+            box-shadow: var(--sombra-lg);
+        }
+        .triagem-painel:focus { outline: 0; }
+        .triagem-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .triagem-progresso { font-size: 12px; font-weight: 550; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+        .triagem-sair { width: 30px; height: 30px; border-radius: var(--r-sm); border: 1px solid var(--linha); color: var(--tinta-2); display: inline-flex; align-items: center; justify-content: center; }
+        .triagem-sair:hover { background: var(--hover); color: var(--tinta); }
+        .triagem-barra { height: 4px; border-radius: 2px; background: var(--superf-1); margin-bottom: 22px; overflow: hidden; }
+        .triagem-barra-fill { height: 100%; background: var(--marca); transition: width .2s; }
+
+        .triagem-corpo { margin-bottom: 18px; }
+        .triagem-cabecalho { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+        .triagem-avatar { width: 54px; height: 54px; font-size: 17px; }
+        .triagem-user { font-size: 19px; font-weight: 700; letter-spacing: -.015em; word-break: break-all; }
+        .triagem-selos { display: flex; align-items: center; gap: 7px; margin-top: 4px; flex-wrap: wrap; }
+        .triagem-badge { font-size: 11px; font-weight: 550; padding: 2px 9px; border-radius: 999px; background: var(--superf-1); color: var(--tinta-2); }
+        .triagem-fatos { list-style: none; font-size: 13px; color: var(--tinta-2); line-height: 1.75; background: var(--superf-1); border-radius: var(--r-md); padding: 11px 13px; }
+        .triagem-fatos li { padding-left: 13px; text-indent: -13px; }
+        .triagem-fatos li::before { content: "— "; color: var(--tinta-3); }
+
+        .triagem-acoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-bottom: 14px; }
+        .triagem-btn {
+            display: flex; flex-direction: column; align-items: center; gap: 5px;
+            padding: 11px 6px; font-size: 12.5px; font-weight: 600; color: var(--tinta-2);
+            border: 1px solid var(--linha); border-radius: var(--r-md); transition: all .15s;
+        }
+        .triagem-btn:hover { background: var(--hover); color: var(--tinta); }
+        .triagem-btn kbd { font-family: inherit; font-size: 10px; font-weight: 450; letter-spacing: .04em; text-transform: uppercase; color: var(--tinta-3); }
+        .triagem-btn-abrir, .triagem-btn-principal { background: var(--acento-cheio); border-color: var(--acento-cheio); color: #fff; }
+        .triagem-btn-abrir:hover, .triagem-btn-principal:hover { background: var(--acento-cheio); color: #fff; filter: brightness(1.08); }
+        .triagem-btn-abrir kbd { color: rgba(255,255,255,.85); }
+        .triagem-btn-unfollow:hover { background: var(--ok-bg); border-color: var(--ok-bg); color: var(--ok-tx); }
+        .triagem-btn-unfollow:hover kbd { color: var(--ok-tx); }
+        .triagem-btn-principal { grid-column: 1 / -1; flex-direction: row; justify-content: center; width: 100%; }
+
+        .triagem-rodape { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--linha); padding-top: 11px; }
+        .triagem-voltar { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--tinta-2); }
+        .triagem-voltar:hover:not(:disabled) { color: var(--tinta); }
+        .triagem-voltar:disabled { opacity: .38; cursor: not-allowed; }
+        .triagem-dica { font-size: 11px; color: var(--tinta-3); text-align: right; }
+
+        .triagem-fim-icone { display: flex; justify-content: center; color: var(--ok-tx); margin-bottom: 12px; }
+        .triagem-fim-titulo { font-size: 19px; font-weight: 700; text-align: center; margin-bottom: 8px; }
+        .triagem-fim-texto { font-size: 13.5px; color: var(--tinta-2); text-align: center; margin-bottom: 6px; }
+        .triagem-fim-nota { font-size: 12px; color: var(--tinta-3); text-align: center; margin-bottom: 20px; line-height: 1.6; }
+
+        /* ---------------------------------------------------- toast */
+
+        .toast {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+            display: flex; align-items: center; gap: 9px; max-width: min(92vw, 520px);
+            background: var(--tinta); color: var(--papel); padding: 11px 18px;
+            border-radius: var(--r-md); font-size: 13px; z-index: 200; line-height: 1.5;
+            box-shadow: var(--sombra-lg);
+            transition: opacity .25s, transform .25s;
+        }
+        .toast-erro { background: var(--risco-cheio); color: #fff; }
+        .toast-ok { background: var(--ok-cheio); color: #fff; }
+        .toast button { margin-left: 6px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+        .toast.sai { opacity: 0; transform: translateX(-50%) translateY(8px); }
+
+        /* ---------------------------------------------------- layout */
+
+        .abertura { margin-bottom: 24px; }
+
+        /* Com dados na tela o preâmbulo sai do caminho; o bloco só volta quando há
+           um export novo para guardar. */
+        body[data-estado="pronto"] .intro,
+        body[data-estado="pronto"] .dropzone { display: none; }
+        body[data-estado="pronto"][data-carga="guardada"] .abertura { display: none; }
+        body[data-estado="pronto"] .entrada {
+            background: var(--superf-2); border: 1px solid var(--acento); border-radius: var(--r-lg); padding: 12px 14px;
+        }
+        body[data-estado="pronto"] .chips { margin-top: 0; }
+        body[data-estado="pronto"] .linha-salvar { background: none; border: 0; padding: 0; margin: 10px 0 0; }
+
+        .app-corpo { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+        .conteudo, .entrada { min-width: 0; }
+        .painel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+        .solte {
+            position: fixed; inset: 12px; z-index: 150; display: none; pointer-events: none;
+            align-items: center; justify-content: center;
+            border: 2px dashed var(--acento); border-radius: var(--r-xl);
+            background: var(--acento-bg); color: var(--acento-tx); opacity: .96;
+            font-size: 20px; font-weight: 650;
+        }
+        body.arrastando .solte { display: flex; }
+
+        @media (min-width: 1000px) {
+            body { padding: 0 32px 80px; }
+            .container { max-width: 1200px; }
+
+            body[data-estado="vazio"] .abertura {
+                display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+                gap: 64px; align-items: center; padding: 64px 0 56px;
+            }
+            body[data-estado="vazio"] .intro h1 { font-size: 46px; }
+            body[data-estado="vazio"] .intro p { font-size: 16.5px; margin: 16px 0 30px; }
+            body[data-estado="vazio"] .passos li { font-size: 14.5px; }
+            /* Alvo de arrasto grande: é a ação principal da tela. */
+            body[data-estado="vazio"] .dropzone {
+                flex-direction: column; justify-content: center; text-align: center;
+                min-height: 264px; gap: 16px;
+            }
+            body[data-estado="vazio"] .dropzone-icone { width: 60px; height: 60px; border-radius: 18px; }
+            body[data-estado="vazio"] .dropzone-texto { flex: none; }
+            body[data-estado="vazio"] .dropzone-texto strong { font-size: 16.5px; }
+            body[data-estado="vazio"] .acoes-vazio { margin-top: 14px; }
+
+            body[data-estado="pronto"] .app-corpo {
+                display: grid; grid-template-columns: 272px minmax(0, 1fr);
+                gap: 32px; align-items: start;
+            }
+            /* 80px livra a barra do topo, que também é sticky. */
+            .painel {
+                position: sticky; top: 80px; max-height: calc(100vh - 96px); overflow-y: auto;
+                gap: 18px; padding: 14px 10px; background: var(--superf-2);
+                border: 1px solid var(--linha); border-radius: var(--r-lg); box-shadow: var(--sombra-sm);
+            }
+            .painel .stats-bar { grid-template-columns: 1fr; gap: 2px; }
+            /* Em coluna o cartão vira item de navegação: rótulo à esquerda, número
+               à direita. */
+            .painel .card-nav {
+                display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 12px;
+                align-items: baseline; padding: 10px 12px; background: none; border-color: transparent; box-shadow: none;
+            }
+            .painel .card-nav:hover { background: var(--hover); border-color: transparent; }
+            .painel .card-nav.ativo { background: var(--acento-bg); border-color: transparent; box-shadow: inset 3px 0 0 var(--acento); }
+            .painel .card-nav-rotulo { min-height: 0; font-size: 13.5px; color: var(--tinta); }
+            .painel .card-nav-valor { display: contents; }
+            .painel .card-nav .number { grid-column: 2; grid-row: 1; font-size: 17px; }
+            .painel .card-nav .nota { grid-column: 1 / -1; grid-row: 2; font-size: 12px; }
+            .painel .card-nav .trilho { grid-column: 1 / -1; grid-row: 3; margin-top: 6px; background: var(--linha); }
+            .painel .contexto, .painel #linha-do-tempo { padding: 0 12px; }
+            .timeline { flex-direction: column; gap: 2px; }
+            .timeline-item { background: none; padding: 3px 0; }
+            .timeline-item.atual { background: none; }
+
+            .guia-corpo { max-width: none; columns: 2; column-gap: 56px; }
+            .guia-corpo .destaque, .guia-corpo .caminho, .guia-corpo ul { break-inside: avoid; }
+            .guia-passo { break-after: avoid; }
+
+            .toolbar { position: sticky; top: 59px; z-index: 5; }
+
+            body[data-estado="pronto"] .entrada {
+                display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap;
+            }
+            body[data-estado="pronto"] .linha-salvar { margin: 0; align-items: center; gap: 8px 12px; }
+            body[data-estado="pronto"] .linha-salvar label { flex-direction: row; align-items: center; gap: 10px; }
+            body[data-estado="pronto"] .linha-salvar-nota { flex-basis: auto; order: -1; }
+        }
+
+        /* O rótulo só entra quando sobra largura. */
+        @media (min-width: 1200px) {
+            .users-grid {
+                display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+                border-radius: 0 0 var(--r-lg) var(--r-lg); overflow: clip;
+            }
+            .users-grid > :not(.user-card) { grid-column: 1 / -1; }
+            .user-card:nth-child(2) { border-top: 0; }
+            .user-card:nth-child(odd) { border-right: 1px solid var(--linha); }
+            .user-card:last-child { border-radius: 0; }
+        }
+
+        /* Tela larga: a página cresce e o rótulo dos botões volta a caber. */
+        @media (min-width: 1440px) {
+            .container { max-width: 1320px; }
+            .btn-acao { padding: 0 11px; }
+            .btn-acao span { display: inline; }
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 0 14px 88px; }
+            .barra-topo { gap: 8px; }
+            .barra-topo-acoes { gap: 6px; }
+            .intro h1 { font-size: 28px; }
+            .stats-bar { grid-template-columns: 1fr 1fr; }
+            .dropzone { flex-wrap: wrap; }
+            .dropzone-acao { width: 100%; text-align: center; }
+            .campo-busca kbd { display: none; }
+            .btn-topo { width: 34px; padding: 0; }
+            .btn-topo > .btn-topo-texto, .selo-extra { display: none; }
+            .card-topo { flex-wrap: wrap; gap: 0 8px; }
+            .user-card { flex-wrap: nowrap; padding: 11px 12px; }
+            body[data-estado="pronto"] .marca-nome { display: none; }
+            .btn-triagem { width: 100%; }
+            .triagem-dica { display: none; }
+            .btn-voltar-topo { right: 16px; bottom: 84px; }
+        }
+        @media (max-width: 420px) {
+            .selo { display: none; }
+            .marca-nome { font-size: 14px; }
+        }
+
+        /* Troca de tema em fade, sem o clarão de um quadro para o outro. */
+        ::view-transition-old(root), ::view-transition-new(root) {
+            animation-duration: .45s; animation-timing-function: ease-in-out;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
+            ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+        }
+    </style>
+</head>
+<body data-estado="vazio" data-arquivos="nao">
+    <span id="topo"></span>
+    <noscript>
+        <p class="sem-js">Este app roda inteiro no seu navegador e precisa de JavaScript ativado. ·
+        This app runs entirely in your browser and needs JavaScript enabled.</p>
+    </noscript>
+    <div class="container">
+        <header class="barra-topo">
+            <div class="marca" tabindex="-1">
+                <span class="marca-icone" id="marca-icone"></span>
+                <span class="marca-nome">Verifica Seguidores</span>
+            </div>
+            <div class="barra-topo-acoes">
+                <span class="selo" id="selo-modo" hidden></span>
+                <button type="button" id="btnNovoExport" class="btn-topo so-com-dados" aria-label="Carregar novo export" data-i18n-attr="aria-label:novoExport">
+                    <span id="icone-novo"></span><span class="btn-topo-texto" data-i18n="novoExport">Novo export</span>
+                </button>
+                <details class="menu" id="menuDados">
+                    <summary class="btn-topo" aria-label="Seus dados" data-i18n-attr="aria-label:dados"><span id="icone-dados"></span><span class="btn-topo-texto" data-i18n="dados">Dados</span></summary>
+                    <div class="menu-itens">
+                        <button type="button" id="btnExportarBackup" class="menu-item"><span data-i18n="backup.baixar">Baixar backup</span></button>
+                        <label class="menu-item">
+                            <span id="icone-restaurar"></span><span data-i18n="backup.restaurar">Restaurar backup</span>
+                            <input type="file" id="inputImportarBackup" class="so-leitor" accept=".json">
+                        </label>
+                        <button type="button" id="btnResetHistory" class="menu-item perigo" hidden></button>
+                    </div>
+                </details>
+                <div class="idiomas" role="group" aria-label="Idioma" data-i18n-attr="aria-label:idioma">
+                    <button type="button" data-idioma="pt" lang="pt-BR" aria-pressed="true">PT</button>
+                    <button type="button" data-idioma="en" lang="en" aria-pressed="false">EN</button>
+                </div>
+                <button id="btnTema" class="btn-icone" aria-label="Alternar tema"></button>
+            </div>
+        </header>
+
+        <div id="faixa-exemplo"></div>
+
+        <div class="abertura">
+            <section class="intro">
+                <h1 data-i18n="intro.titulo">Quem não te segue <span class="grifo">de volta</span></h1>
+                <p data-i18n="intro.texto">Do export que o Instagram te dá, lido no seu computador. Sem login, sem upload.</p>
+                <ol class="passos so-vazio">
+                    <li><b>1</b><span data-i18n="passo1">Peça o export ao Instagram (<button type="button" id="btnAbrirGuia" class="btn-link">como pedir</button>)</span></li>
+                    <li><b>2</b><span data-i18n="passo2">Arraste o .zip aqui, sem descompactar</span></li>
+                    <li><b>3</b><span data-i18n="passo3">Veja quem segue, quem não segue e decida</span></li>
+                </ol>
+            </section>
+
+            <div class="entrada">
+                <label class="dropzone" id="dropzone">
+                    <input type="file" id="arquivosInput" accept=".zip,.json,application/json,application/zip" multiple>
+                    <span class="dropzone-icone" id="icone-solta"></span>
+                    <span class="dropzone-texto">
+                        <strong data-i18n="dropzone.titulo">Arraste aqui o .zip do Instagram</strong>
+                        <small data-i18n="dropzone.texto">Ele é lido aqui mesmo e não sai do seu computador.</small>
+                    </span>
+                    <span class="dropzone-acao" data-i18n="dropzone.acao">Escolher arquivo</span>
+                </label>
+
+                <div class="acoes-vazio so-vazio">
+                    <button type="button" id="btnExemplo" class="btn-secundario" data-i18n="exemplo.botao">Ver com dados de exemplo</button>
+                    <span data-i18n="exemplo.texto">O export demora. Veja a tela agora.</span>
+                </div>
+
+                <div class="chips" id="chips-arquivos">
+                    <span class="chip" id="status-followers">Seguidores — aguardando</span>
+                    <span class="chip" id="status-following">Seguindo — aguardando</span>
+                </div>
+
+                <div class="linha-salvar">
+                    <label for="dataSnapshot">
+                        <span data-i18n="data.rotulo">Data do export</span>
+                        <input type="date" id="dataSnapshot" disabled>
+                        <small id="origem-data">falta a outra lista deste export</small>
+                    </label>
+                    <button id="btnSalvarSnapshot" class="btn-primario" disabled>Salvar como snapshot</button>
+                    <p class="linha-salvar-nota" data-i18n="salvar.nota">Com dois exports, dá para ver quem deixou de seguir.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="app-corpo">
+            <aside class="painel so-com-dados" aria-label="Resumo e navegação" data-i18n-attr="aria-label:painel">
+                <div class="contexto" id="contexto"></div>
+                <div class="stats-bar" id="stats-bar"></div>
+                <div id="linha-do-tempo"></div>
+            </aside>
+
+            <main class="conteudo">
+                <div class="cabeca-lista so-com-dados">
+                    <div>
+                        <h2 id="aba-titulo" tabindex="-1"></h2>
+                        <p class="aba-descricao" id="aba-descricao"></p>
+                    </div>
+                    <button type="button" id="btnTriagem" class="btn-triagem" title="Revisar um por um, com teclado" data-i18n-attr="title:triagem"><span data-i18n="triagem">Revisar um a um</span></button>
+                </div>
+
+                <div class="lista so-com-dados">
+                    <div class="toolbar">
+                        <label class="campo-busca">
+                            <span id="icone-busca"></span>
+                            <input type="search" id="searchInput" class="search-input" placeholder="Buscar perfil" aria-label="Buscar perfil" data-i18n-attr="placeholder:busca;aria-label:busca" autocomplete="off" spellcheck="false" disabled>
+                            <kbd title="Atalho de teclado" data-i18n-attr="title:atalho">/</kbd>
+                        </label>
+                        <select id="ordenacao" aria-label="Ordenar por" data-i18n-attr="aria-label:ordenar">
+                            <option value="recente" data-i18n="ordem.recente">Mais recente</option>
+                            <option value="antigo" data-i18n="ordem.antigo">Mais antigo</option>
+                            <option value="alfabetica">A–Z</option>
+                        </select>
+                    </div>
+                    <div class="users-grid" id="users-grid"></div>
+                </div>
+                <nav class="pagination-container so-com-dados" id="pagination-controls" aria-label="Páginas da lista" data-i18n-attr="aria-label:paginas"></nav>
+            </main>
+        </div>
+
+        <details class="guia" id="guia">
+            <summary data-i18n="guia.titulo">Como pegar seus dados no Instagram</summary>
+            <div class="guia-corpo" data-i18n="guia.corpo">
+                <span class="guia-passo">1. Peça o export</span>
+                <p>No app do Instagram ou em <code>accountscenter.instagram.com</code>:</p>
+                <div class="caminho">
+                    Perfil → Menu ☰ → <strong>Central de Contas</strong><br>
+                    → Suas informações e permissões<br>
+                    → <strong>Baixar suas informações</strong><br>
+                    → Criar exportação → <strong>Exportar para o dispositivo</strong>
+                </div>
+                <p>Nas opções, escolha:</p>
+                <ul>
+                    <li>Informações: <strong>apenas "Seguidores e seguindo"</strong></li>
+                    <li>Intervalo de datas: <strong>Todo o período</strong></li>
+                    <li>Formato: <strong>JSON</strong></li>
+                </ul>
+                <div class="destaque">
+                    Os dois que mais dão errado: escolher <strong>HTML</strong> em vez de JSON
+                    (o app não lê) e escolher um <strong>intervalo curto</strong> de datas, que
+                    corta seguidores antigos e faz parecer que deixaram de te seguir.
+                    Marcar só "Seguidores e seguindo" também faz o arquivo sair em minutos,
+                    não em horas.
+                </div>
+
+                <span class="guia-passo">2. Baixe o .zip quando o aviso chegar</span>
+                <p>
+                    O Instagram avisa por notificação ou e-mail quando o arquivo fica pronto —
+                    costuma levar de alguns minutos a algumas horas. Baixe o <code>.zip</code> e
+                    pode deixar do jeito que está.
+                </p>
+
+                <span class="guia-passo">3. Arraste o .zip para esta página</span>
+                <p>
+                    Não precisa descompactar: o app encontra sozinho os arquivos de seguidores
+                    e de seguindo lá dentro. Se preferir descompactar, os arquivos estão em
+                    <code>connections/followers_and_following/</code> — envie
+                    <code>followers_1.json</code> (e os <code>_2</code>, <code>_3</code>… se
+                    existirem) junto com <code>following.json</code>, todos de uma vez.
+                </p>
+                <p>
+                    Nada é copiado nem enviado para servidor nenhum: o navegador lê o conteúdo
+                    e a análise acontece aí mesmo, na sua máquina.
+                </p>
+
+                <div class="destaque">
+                    <strong>Repita daqui a algumas semanas.</strong> Com um export só, o app
+                    consegue dizer quem não te segue de volta. Quem deixa de seguir simplesmente some
+                    da lista, então isso só aparece comparando dois exports de datas diferentes.
+                </div>
+            </div>
+        </details>
+
+        <footer class="rodape">
+            <p class="rodape-destaque">
+                <span id="icone-escudo"></span>
+                <span data-i18n="rodape.destaque"><strong>Nada sai do seu computador.</strong> Sem upload, sem cookies, sem analytics.</span>
+            </p>
+            <details class="rodape-detalhes">
+                <summary data-i18n="rodape.titulo">Privacidade, em detalhe</summary>
+                <ul data-i18n="rodape.itens">
+                    <li>
+                        <strong>Onde ficam seus dados.</strong> No armazenamento do próprio
+                        navegador, na sua máquina. Limpar os dados de navegação apaga tudo —
+                        use o botão de backup se quiser guardar o histórico.
+                    </li>
+                    <li>
+                        <strong>Isto é verificável, não é só uma promessa.</strong> O próprio
+                        arquivo traz uma política de segurança que bloqueia qualquer conexão
+                        de rede partindo da página. Abra a aba Rede do navegador e confira,
+                        ou use o app com a internet desligada.
+                    </li>
+                    <li>
+                        <strong>A lista contém dados de outras pessoas.</strong> São os @ de
+                        quem segue você e de quem você segue, e eles não escolheram estar
+                        nisso. Por rodar só na sua máquina, ninguém além de você vê. Não
+                        redistribua a lista.
+                    </li>
+                    <li>
+                        <strong>Sem nuvem.</strong> O app é um arquivo no seu computador. Não há
+                        servidor, conta nem site por trás dele. O único link para fora é o de
+                        abrir um perfil no Instagram, quando você clica.
+                    </li>
+                    <li>
+                        <strong>Sem vínculo com a Meta.</strong> Este projeto não é afiliado,
+                        patrocinado nem endossado pelo Instagram ou pela Meta. Ele nunca se
+                        conecta ao Instagram: apenas lê o arquivo que a própria Meta entrega
+                        a você quando você pede seus dados.
+                    </li>
+                </ul>
+            </details>
+        </footer>
+    </div>
+
+    <button type="button" id="btnTopo" class="btn-voltar-topo" aria-label="Voltar ao topo" title="Voltar ao topo" data-i18n-attr="aria-label:topo;title:topo"></button>
+    <div class="solte" aria-hidden="true" data-i18n="solte">Solte o .zip em qualquer lugar</div>
+    <div id="toasts" role="status" aria-live="polite"></div>
+
+    <script>
+(() => {
+"use strict";
+
+/* ================= src/i18n.js ================= */
+/**
+ * Idiomas da interface: português e inglês.
+ *
+ * Os textos do código ficam aqui, nas duas línguas. Os blocos longos e fixos do
+ * index.html (guia, rodapé) são escritos em português no próprio HTML e marcados
+ * com `data-i18n`: na primeira troca o original é guardado, e o português volta
+ * dele. Assim o texto em português existe num lugar só, e a página sem script
+ * continua legível.
+ *
+ * Nada aqui toca o DOM na importação: o motor de análise usa `t()` e roda também
+ * no Node, onde o idioma é sempre português.
+ */
+
+const CHAVE_IDIOMA = 'verificaSeguidores.idioma';
+const IDIOMAS = ['pt', 'en'];
+
+const plural = (n, um, varios) => (n === 1 ? um : varios);
+
+const TEXTOS = {
+    pt: {
+        'doc.titulo': 'Verifica Seguidores — quem não te segue de volta',
+
+        // situações e fatos (motor)
+        'situacao.NAO_SEGUE': 'Não te segue de volta',
+        'situacao.DEIXOU_DE_SEGUIR': 'Deixou de te seguir',
+        'situacao.SO_TE_SEGUE': 'Te segue',
+        'situacao.MUTUO': 'Mútuo',
+        'ordem.ELES': 'seguiu você primeiro',
+        'ordem.VOCE': 'você seguiu primeiro',
+        'ordem.SIMULTANEO': 'follows quase simultâneos',
+        'fato.teSegueDesde': 'te segue desde {data}',
+        'fato.voceSegueDesde': 'você segue desde {data} ({ha})',
+        'fato.teSeguiaEm': 'te seguia em {visto}, não consta em {ausente}',
+        'duracao.meses': ({ n }) => `${n} ${plural(n, 'mês', 'meses')}`,
+        'duracao.anos': ({ n }) => `${n.replace('.', ',')} anos`,
+
+        // abas
+        'aba.NAO_ME_SEGUEM': 'Não me seguem de volta',
+        'aba.NAO_ME_SEGUEM.nota': 'de {n} que você segue',
+        'aba.NAO_ME_SEGUEM.desc':
+            'Você segue estes perfis e eles não seguem você. Para deixar de seguir, abra o perfil no Instagram.',
+        'aba.DEIXARAM': 'Deixaram de me seguir',
+        'aba.DEIXARAM.nota': 'comparando {n} exports',
+        'aba.DEIXARAM.notaSem': 'precisa de 2 exports',
+        'aba.DEIXARAM.desc':
+            'Constavam nos seus seguidores num export anterior, não constam mais, e você continua seguindo. O export não diz o motivo: a pessoa pode ter saído, ou você pode ter removido o seguidor.',
+        'aba.DEIXARAM.descSem':
+            'Um export só mostra quem te segue hoje. Para ver quem deixou de seguir é preciso comparar dois.',
+        'aba.DEIXARAM.rodape': 'Estes perfis também aparecem em "Não me seguem de volta".',
+        'aba.NAO_SIGO': 'Eu não sigo de volta',
+        'aba.NAO_SIGO.nota': 'de {n} seguidores',
+        'aba.NAO_SIGO.desc': 'Seguem você e você não segue de volta.',
+        'aba.MUTUOS': 'Seguem-se mutuamente',
+        'aba.MUTUOS.nota': '{pct} de reciprocidade',
+        'aba.MUTUOS.desc': 'Você segue e é seguido de volta.',
+
+        // lista
+        'lista.contagem': ({ n, total }) => `${n} ${plural(total, 'perfil', 'perfis')}`,
+        'lista.contagemBusca': '{n} com “{busca}”',
+        'contexto.seguidores': 'seguidores',
+        'contexto.seguindo': 'seguindo',
+        'selo.comparando': 'O app compara os exports guardados para ver quem deixou de seguir.',
+        'selo.umExport': 'Com dois exports de datas diferentes, o app mostra quem deixou de seguir.',
+        'selo.exports': ({ n }) => (n === 1 ? '1 export' : `${n} exports`),
+        'selo.comparados': 'comparados',
+        'tempo.titulo': 'Exports guardados ({n})',
+        'tempo.item': '{seguidores} seguidores · {seguindo} seguindo',
+        'tempo.comparando': 'Quem deixou de seguir sai da diferença entre eles.',
+        'tempo.umExport': 'Guarde outro daqui a algumas semanas para ver quem deixou de seguir.',
+        'exemplo.titulo': 'Estes dados são inventados. ',
+        'exemplo.texto':
+            'São três exports fictícios, para mostrar o que o app responde quando você guarda mais de um. Nada daqui é salvo, e seus dados não foram tocados.',
+        'exemplo.sair': 'Sair do exemplo',
+        'chip.seguidores': 'Seguidores',
+        'chip.seguindo': 'Seguindo',
+        'chip.aguardando': '{rotulo} — aguardando',
+        'chip.arquivos': '{n} arquivos',
+        'chip.exemplo': 'exemplo',
+        'chip.snapshot': 'do último snapshot',
+        'chip.backup': 'do backup',
+        'dados.limpar': 'Limpar histórico ({n})',
+        'vazio.NAO_ME_SEGUEM': ['Todo mundo retribui', 'Nenhum perfil que você segue está sem follow de volta.'],
+        'vazio.DEIXARAM': ['Ninguém deixou de seguir', 'Quem constava nos exports anteriores e você segue continua constando.'],
+        'vazio.DEIXARAM.sem': [
+            'Falta um segundo export',
+            'Salve este e carregue outro daqui a algumas semanas. A diferença entre os dois mostra quem deixou de seguir.'
+        ],
+        'vazio.NAO_SIGO': ['Você retribuiu todo mundo', 'Nenhum seguidor está esperando follow de volta.'],
+        'vazio.MUTUOS': ['Nenhuma relação mútua', 'Ninguém que você segue segue você de volta.'],
+        'vazio.busca': ['Nenhum perfil com “{busca}” nesta lista', 'Confira o nome ou procure em outra aba.'],
+        'vazio.zerada': ({ n, total }) => [
+            'Lista zerada',
+            `Você já resolveu ${n} ${plural(total, 'perfil', 'perfis')} daqui.`
+        ],
+        'vazio.padrao': ['Nada por aqui', 'Nenhum perfil nesta categoria.'],
+        'card.copiar': 'Copiar @',
+        'card.copiarRotulo': 'Copiar {user}',
+        'card.abrir': 'Abrir perfil',
+        'card.abrirTitulo': 'Abrir perfil no Instagram',
+        'card.abrirRotulo': 'Abrir perfil de {user} no Instagram',
+        'card.pareiDeSeguir': 'Parei de seguir',
+        'card.resolvido': 'Resolvido',
+        'card.resolverTitulo': '{rotulo}: tirar da lista',
+        'card.resolverRotulo': '{rotulo}: tirar {user} da lista',
+        'pagina.anterior': 'Página anterior',
+        'pagina.proxima': 'Próxima página',
+
+        // tema, idioma, topo
+        'tema.claro': 'Voltar ao modo claro',
+        'tema.escuro': 'Ativar modo escuro',
+        'topo.voltar': 'Voltar ao topo',
+
+        // triagem
+        'triagem.rotulo': 'Revisar perfis um a um',
+        'triagem.fim': 'Fila concluída',
+        'triagem.fimTexto': ({ n, marcados }) =>
+            `${n} perfis revisados. ${marcados} marcados como "parei de seguir".`,
+        'triagem.fimNota':
+            'Marcar aqui só remove o perfil da sua lista de trabalho. O unfollow em si você faz no Instagram.',
+        'triagem.fechar': 'Fechar',
+        'triagem.progresso': '{i} de {n}',
+        'triagem.sairTitulo': 'Sair (Esc)',
+        'triagem.sairRotulo': 'Sair da triagem',
+        'triagem.abrir': 'Abrir',
+        'triagem.manter': 'Manter',
+        'triagem.espaco': 'Espaço',
+        'triagem.voltar': 'Voltar',
+        'triagem.dica': 'O abre · → mantém · Espaço marca · ← desfaz',
+        'triagem.dicaSemAbrir': '→ mantém · Espaço marca · ← desfaz',
+
+        // app
+        'app.naoReconheci':
+            'Não reconheci nenhuma lista de seguidores ou de seguindo aqui. Veja o passo a passo: o export precisa ser em JSON, com "Seguidores e seguindo" marcado.',
+        'app.salvarFalhou': 'Não deu para salvar: {erro}',
+        'app.saiuDaLista': '@{user} saiu da lista.',
+        'app.desfazer': 'Desfazer',
+        'app.faltaSeguidores': 'seguidores',
+        'app.faltaSeguindo': 'quem você segue',
+        'app.lidos': 'Arquivos lidos. Salve como snapshot para comparar depois.',
+        'app.faltaMistura':
+            'Falta a lista de {rotulo} ({arquivo}) deste export — a que está na tela veio do snapshot anterior e vai misturar as duas datas.',
+        'app.falta': 'Falta a lista de {rotulo} ({arquivo}).',
+        'app.recortado':
+            'Export parece recortado: o seguidor mais antigo é de {seguidores}, mas você segue gente desde {seguindo}. Refaça escolhendo "Todo o período".',
+        'origem.arquivo': 'detectada da data do arquivo',
+        'origem.conteudo': 'estimada pelo conteúdo — confira',
+        'origem.manual': 'definida por você',
+        'data.exemplo': 'dados de exemplo',
+        'data.faltaOutra': 'falta a outra lista deste export',
+        'data.faltaMetade': 'falta a outra metade deste export',
+        'data.guardado': 'este export já está guardado',
+        'salvar.botao': 'Salvar como snapshot',
+        'salvar.botaoData': 'Salvar snapshot de {data}',
+        'salvar.recortado': ({ seguidores, seguindo, dias }) =>
+            'Este export parece recortado por intervalo de datas.\n\n' +
+            `O seguidor mais antigo é de ${seguidores}, mas você segue pessoas desde ${seguindo} — uma diferença de ${dias} dias.\n\n` +
+            'Salvar assim faz o app tratar todo seguidor antigo ausente como se tivesse deixado de te seguir, contaminando a análise. O certo é refazer o export marcando "Todo o período".\n\nSalvar mesmo assim?',
+        'salvar.nadaSalvo': 'Nada foi salvo. Refaça o export com "Todo o período".',
+        'salvar.substituir': ({ dia }) =>
+            `Já existe um snapshot de ${dia}.\n\n` +
+            'Substituir apaga o anterior e você perde a comparação daquele intervalo. Se este export é de outra data, cancele e corrija a data antes de salvar.\n\nSubstituir mesmo assim?',
+        'salvar.nadaAlterado': 'Nada foi alterado. Ajuste a data e tente de novo.',
+        'salvar.atualizado': 'Snapshot de {data} atualizado.',
+        'salvar.salvo': 'Snapshot de {data} salvo. Total: {total}.',
+        'salvar.falhou': 'Falha ao salvar snapshot: {erro}',
+        'exemplo.toast': 'Dados de exemplo na tela. Nada foi salvo.',
+        'exemplo.bloqueado': 'Isto mexe nos seus dados de verdade. Saia do exemplo primeiro.',
+        'triagem.nada': 'Nenhum perfil nesta lista para revisar.',
+        'triagem.marcados': '{n} perfil(is) marcados na triagem.',
+        'backup.gerado': 'Backup gerado com {n} snapshot(s).',
+        'backup.restaurado': 'Backup restaurado. {n} snapshot(s) disponíveis.',
+        'historico.limpar': 'Limpar o histórico de perfis que você já resolveu?',
+        'armazenamento.indisponivel':
+            'Seu navegador não permite salvar dados neste modo. Use o botão Backup antes de fechar.',
+
+        // erros de leitura
+        'erro.json': '"{nome}" não é um JSON válido. Confirme que baixou o export em formato JSON (não HTML).',
+        'erro.zipSemSuporte': 'Seu navegador não sabe abrir .zip. Descompacte o arquivo e envie os .json avulsos.',
+        'erro.zipInvalido': '"{nome}" não parece um .zip válido.',
+        'erro.zip64': 'Este .zip é grande demais (ZIP64). Descompacte e envie os .json.',
+        'erro.zipSemListas':
+            'Não achei followers/following dentro de "{nome}". Confira se você marcou "Seguidores e seguindo" e o formato JSON.',
+        'erro.zipHtml': '"{nome}" dentro do .zip não é JSON. Refaça o export escolhendo o formato JSON, não HTML.',
+        'erro.zipFalhou': 'Não consegui descompactar "{nome}".',
+        'erro.cheio': 'O armazenamento do navegador encheu. Exporte um backup e apague os snapshots mais antigos.',
+        'erro.backupInvalido': 'Arquivo de backup inválido.',
+        'erro.naoEBackup': 'Este arquivo não é um backup do Verifica Seguidores.'
+    },
+
+    en: {
+        'doc.titulo': 'Verifica Seguidores — who doesn’t follow you back',
+
+        'situacao.NAO_SEGUE': 'Doesn’t follow back',
+        'situacao.DEIXOU_DE_SEGUIR': 'Unfollowed you',
+        'situacao.SO_TE_SEGUE': 'Follows you',
+        'situacao.MUTUO': 'Mutual',
+        'ordem.ELES': 'followed you first',
+        'ordem.VOCE': 'you followed first',
+        'ordem.SIMULTANEO': 'followed each other almost at once',
+        'fato.teSegueDesde': 'follows you since {data}',
+        'fato.voceSegueDesde': 'you follow since {data} ({ha})',
+        'fato.teSeguiaEm': 'followed you on {visto}, missing on {ausente}',
+        'duracao.meses': ({ n }) => `${n} ${plural(n, 'month', 'months')}`,
+        'duracao.anos': ({ n }) => `${n} years`,
+
+        'aba.NAO_ME_SEGUEM': 'Don’t follow me back',
+        'aba.NAO_ME_SEGUEM.nota': 'of {n} you follow',
+        'aba.NAO_ME_SEGUEM.desc':
+            'You follow these profiles and they don’t follow you. To unfollow, open the profile on Instagram.',
+        'aba.DEIXARAM': 'Unfollowed me',
+        'aba.DEIXARAM.nota': 'comparing {n} exports',
+        'aba.DEIXARAM.notaSem': 'needs 2 exports',
+        'aba.DEIXARAM.desc':
+            'They were among your followers in an earlier export, aren’t anymore, and you still follow them. The export doesn’t say why: they may have left, or you may have removed them.',
+        'aba.DEIXARAM.descSem':
+            'One export only shows who follows you today. Seeing who unfollowed takes comparing two.',
+        'aba.DEIXARAM.rodape': 'These profiles also appear in "Don’t follow me back".',
+        'aba.NAO_SIGO': 'I don’t follow back',
+        'aba.NAO_SIGO.nota': 'of {n} followers',
+        'aba.NAO_SIGO.desc': 'They follow you and you don’t follow back.',
+        'aba.MUTUOS': 'Mutual',
+        'aba.MUTUOS.nota': '{pct} reciprocity',
+        'aba.MUTUOS.desc': 'You follow them and they follow you back.',
+
+        'lista.contagem': ({ n, total }) => `${n} ${plural(total, 'profile', 'profiles')}`,
+        'lista.contagemBusca': '{n} matching “{busca}”',
+        'contexto.seguidores': 'followers',
+        'contexto.seguindo': 'following',
+        'selo.comparando': 'The app compares saved exports to find who unfollowed.',
+        'selo.umExport': 'With two exports from different dates, the app shows who unfollowed.',
+        'selo.exports': ({ n }) => (n === 1 ? '1 export' : `${n} exports`),
+        'selo.comparados': 'compared',
+        'tempo.titulo': 'Saved exports ({n})',
+        'tempo.item': '{seguidores} followers · {seguindo} following',
+        'tempo.comparando': 'Who unfollowed comes from the difference between them.',
+        'tempo.umExport': 'Save another one in a few weeks to see who unfollowed.',
+        'exemplo.titulo': 'This data is made up. ',
+        'exemplo.texto':
+            'Three fictional exports, to show what the app answers once you save more than one. Nothing here is saved, and your data was not touched.',
+        'exemplo.sair': 'Leave demo',
+        'chip.seguidores': 'Followers',
+        'chip.seguindo': 'Following',
+        'chip.aguardando': '{rotulo} — waiting',
+        'chip.arquivos': '{n} files',
+        'chip.exemplo': 'demo',
+        'chip.snapshot': 'from last snapshot',
+        'chip.backup': 'from backup',
+        'dados.limpar': 'Clear history ({n})',
+        'vazio.NAO_ME_SEGUEM': ['Everyone follows back', 'Every profile you follow follows you back.'],
+        'vazio.DEIXARAM': ['Nobody unfollowed', 'Everyone you follow from earlier exports is still there.'],
+        'vazio.DEIXARAM.sem': [
+            'A second export is missing',
+            'Save this one and load another in a few weeks. The difference between them shows who unfollowed.'
+        ],
+        'vazio.NAO_SIGO': ['You follow everyone back', 'No follower is waiting for a follow back.'],
+        'vazio.MUTUOS': ['No mutual follows', 'Nobody you follow follows you back.'],
+        'vazio.busca': ['No profile matching “{busca}” in this list', 'Check the name or look in another tab.'],
+        'vazio.zerada': ({ n, total }) => [
+            'List cleared',
+            `You already handled ${n} ${plural(total, 'profile', 'profiles')} here.`
+        ],
+        'vazio.padrao': ['Nothing here', 'No profile in this category.'],
+        'card.copiar': 'Copy @',
+        'card.copiarRotulo': 'Copy {user}',
+        'card.abrir': 'Open profile',
+        'card.abrirTitulo': 'Open profile on Instagram',
+        'card.abrirRotulo': 'Open {user}’s profile on Instagram',
+        'card.pareiDeSeguir': 'Unfollowed',
+        'card.resolvido': 'Done',
+        'card.resolverTitulo': '{rotulo}: remove from list',
+        'card.resolverRotulo': '{rotulo}: remove {user} from list',
+        'pagina.anterior': 'Previous page',
+        'pagina.proxima': 'Next page',
+
+        'tema.claro': 'Switch to light mode',
+        'tema.escuro': 'Switch to dark mode',
+        'topo.voltar': 'Back to top',
+
+        'triagem.rotulo': 'Review profiles one by one',
+        'triagem.fim': 'Queue done',
+        'triagem.fimTexto': ({ n, marcados }) => `${n} profiles reviewed. ${marcados} marked as "unfollowed".`,
+        'triagem.fimNota':
+            'Marking here only removes the profile from your working list. The unfollow itself happens on Instagram.',
+        'triagem.fechar': 'Close',
+        'triagem.progresso': '{i} of {n}',
+        'triagem.sairTitulo': 'Exit (Esc)',
+        'triagem.sairRotulo': 'Exit review',
+        'triagem.abrir': 'Open',
+        'triagem.manter': 'Keep',
+        'triagem.espaco': 'Space',
+        'triagem.voltar': 'Back',
+        'triagem.dica': 'O opens · → keeps · Space marks · ← undoes',
+        'triagem.dicaSemAbrir': '→ keeps · Space marks · ← undoes',
+
+        'app.naoReconheci':
+            'No followers or following list found here. See the guide: the export must be JSON, with "Followers and following" selected.',
+        'app.salvarFalhou': 'Couldn’t save: {erro}',
+        'app.saiuDaLista': '@{user} removed from the list.',
+        'app.desfazer': 'Undo',
+        'app.faltaSeguidores': 'followers',
+        'app.faltaSeguindo': 'following',
+        'app.lidos': 'Files read. Save as a snapshot to compare later.',
+        'app.faltaMistura':
+            'The {rotulo} list ({arquivo}) of this export is missing — the one on screen came from the previous snapshot and would mix two dates.',
+        'app.falta': 'The {rotulo} list ({arquivo}) is missing.',
+        'app.recortado':
+            'The export looks clipped: your oldest follower is from {seguidores}, but you follow people since {seguindo}. Export again choosing "All time".',
+        'origem.arquivo': 'taken from the file date',
+        'origem.conteudo': 'estimated from content — check it',
+        'origem.manual': 'set by you',
+        'data.exemplo': 'demo data',
+        'data.faltaOutra': 'the other list of this export is missing',
+        'data.faltaMetade': 'the other half of this export is missing',
+        'data.guardado': 'this export is already saved',
+        'salvar.botao': 'Save as snapshot',
+        'salvar.botaoData': 'Save snapshot of {data}',
+        'salvar.recortado': ({ seguidores, seguindo, dias }) =>
+            'This export looks clipped by a date range.\n\n' +
+            `Your oldest follower is from ${seguidores}, but you follow people since ${seguindo} — a gap of ${dias} days.\n\n` +
+            'Saving it makes the app treat every missing old follower as if they had unfollowed you, skewing the analysis. Export again choosing "All time".\n\nSave anyway?',
+        'salvar.nadaSalvo': 'Nothing was saved. Export again with "All time".',
+        'salvar.substituir': ({ dia }) =>
+            `A snapshot from ${dia} already exists.\n\n` +
+            'Replacing deletes the previous one and you lose the comparison for that interval. If this export is from another date, cancel and fix the date first.\n\nReplace anyway?',
+        'salvar.nadaAlterado': 'Nothing changed. Adjust the date and try again.',
+        'salvar.atualizado': 'Snapshot of {data} updated.',
+        'salvar.salvo': 'Snapshot of {data} saved. Total: {total}.',
+        'salvar.falhou': 'Couldn’t save snapshot: {erro}',
+        'exemplo.toast': 'Demo data on screen. Nothing was saved.',
+        'exemplo.bloqueado': 'This touches your real data. Leave the demo first.',
+        'triagem.nada': 'No profile in this list to review.',
+        'triagem.marcados': '{n} profile(s) marked in review.',
+        'backup.gerado': 'Backup created with {n} snapshot(s).',
+        'backup.restaurado': 'Backup restored. {n} snapshot(s) available.',
+        'historico.limpar': 'Clear the history of profiles you already handled?',
+        'armazenamento.indisponivel':
+            'Your browser doesn’t allow saving data in this mode. Use Backup before closing.',
+
+        'erro.json': '"{nome}" isn’t valid JSON. Make sure you downloaded the export as JSON (not HTML).',
+        'erro.zipSemSuporte': 'Your browser can’t open .zip files. Unzip it and send the .json files.',
+        'erro.zipInvalido': '"{nome}" doesn’t look like a valid .zip.',
+        'erro.zip64': 'This .zip is too large (ZIP64). Unzip it and send the .json files.',
+        'erro.zipSemListas':
+            'No followers/following found inside "{nome}". Check that you selected "Followers and following" and JSON.',
+        'erro.zipHtml': '"{nome}" inside the .zip isn’t JSON. Export again choosing JSON, not HTML.',
+        'erro.zipFalhou': 'Couldn’t unzip "{nome}".',
+        'erro.cheio': 'Browser storage is full. Download a backup and delete older snapshots.',
+        'erro.backupInvalido': 'Invalid backup file.',
+        'erro.naoEBackup': 'This file isn’t a Verifica Seguidores backup.',
+
+        // Blocos do index.html (o português está no próprio HTML).
+        'html.intro.titulo': 'Who doesn’t <span class="grifo">follow you back</span>',
+        'html.intro.texto': 'From the export Instagram gives you, read on your own computer. No login, no upload.',
+        'html.passo1': 'Request your export from Instagram (<button type="button" id="btnAbrirGuia" class="btn-link">how</button>)',
+        'html.passo2': 'Drop the .zip here, no need to unzip',
+        'html.passo3': 'See who follows, who doesn’t, and decide',
+        'html.dropzone.titulo': 'Drop the Instagram .zip here',
+        'html.dropzone.texto': 'It’s read right here and never leaves your computer.',
+        'html.dropzone.acao': 'Choose file',
+        'html.exemplo.botao': 'Try with demo data',
+        'html.exemplo.texto': 'The export takes a while. See the app now.',
+        'html.novoExport': 'New export',
+        'html.dados': 'Data',
+        'html.backup.baixar': 'Download backup',
+        'html.backup.restaurar': 'Restore backup',
+        'html.data.rotulo': 'Export date',
+        'html.salvar.nota': 'With two exports you can see who unfollowed.',
+        'html.triagem': 'Review one by one',
+        'html.ordem.recente': 'Newest',
+        'html.ordem.antigo': 'Oldest',
+        'html.solte': 'Drop the .zip anywhere',
+        'html.guia.titulo': 'How to get your data from Instagram',
+        'html.guia.corpo': `
+                <span class="guia-passo">1. Request the export</span>
+                <p>In the Instagram app or at <code>accountscenter.instagram.com</code>:</p>
+                <div class="caminho">
+                    Profile → Menu ☰ → <strong>Accounts Center</strong><br>
+                    → Your information and permissions<br>
+                    → <strong>Download your information</strong><br>
+                    → Create export → <strong>Export to device</strong>
+                </div>
+                <p>In the options, choose:</p>
+                <ul>
+                    <li>Information: <strong>only "Followers and following"</strong></li>
+                    <li>Date range: <strong>All time</strong></li>
+                    <li>Format: <strong>JSON</strong></li>
+                </ul>
+                <div class="destaque">
+                    The two usual mistakes: choosing <strong>HTML</strong> instead of JSON
+                    (the app can’t read it) and a <strong>short date range</strong>, which
+                    cuts old followers and makes it look like they unfollowed you.
+                    Selecting only "Followers and following" also gets the file out in
+                    minutes, not hours.
+                </div>
+                <span class="guia-passo">2. Download the .zip when it’s ready</span>
+                <p>
+                    Instagram notifies you, or emails you, when the file is ready — usually
+                    from a few minutes to a few hours. Download the <code>.zip</code> and
+                    leave it as it is.
+                </p>
+                <span class="guia-passo">3. Drop the .zip on this page</span>
+                <p>
+                    No need to unzip: the app finds the followers and following files
+                    inside. If you prefer to unzip, they are in
+                    <code>connections/followers_and_following/</code> — send
+                    <code>followers_1.json</code> (plus <code>_2</code>, <code>_3</code>… if
+                    any) together with <code>following.json</code>, all at once.
+                </p>
+                <p>
+                    Nothing is copied or sent to any server: the browser reads the content
+                    and the analysis happens right there, on your machine.
+                </p>
+                <div class="destaque">
+                    <strong>Repeat in a few weeks.</strong> With one export the app can tell
+                    who doesn’t follow you back. Someone who unfollows simply disappears
+                    from the list, so that only shows up by comparing two exports from
+                    different dates.
+                </div>`,
+        'html.rodape.destaque': '<strong>Nothing leaves your computer.</strong> No upload, no cookies, no analytics.',
+        'html.rodape.titulo': 'Privacy, in detail',
+        'html.rodape.itens': `
+                    <li>
+                        <strong>Where your data lives.</strong> In your browser’s own storage, on
+                        your machine. Clearing browsing data erases everything — use backup
+                        if you want to keep the history.
+                    </li>
+                    <li>
+                        <strong>Verifiable, not just a promise.</strong> The file itself carries a
+                        security policy that blocks any network connection from the page.
+                        Open the browser’s Network tab and check, or use the app offline.
+                    </li>
+                    <li>
+                        <strong>The list holds other people’s data.</strong> These are the @ of
+                        who follows you and who you follow, and they didn’t choose to be in
+                        it. Since it runs only on your machine, nobody else sees it. Don’t
+                        share the list.
+                    </li>
+                    <li>
+                        <strong>No cloud.</strong> The app is a file on your computer. There is no
+                        server, account or website behind it. The only outbound link opens a
+                        profile on Instagram, when you click it.
+                    </li>
+                    <li>
+                        <strong>Not affiliated with Meta.</strong> This project is not affiliated
+                        with, sponsored or endorsed by Instagram or Meta. It never connects to
+                        Instagram: it only reads the file Meta gives you when you request
+                        your data.
+                    </li>`,
+        'attr.busca': 'Search profile',
+        'attr.ordenar': 'Sort by',
+        'attr.novoExport': 'Load new export',
+        'attr.dados': 'Your data',
+        'attr.idioma': 'Language',
+        'attr.triagem': 'Review one by one, with the keyboard',
+        'attr.painel': 'Summary and navigation',
+        'attr.paginas': 'List pages',
+        'attr.atalho': 'Keyboard shortcut',
+        'attr.topo': 'Back to top'
+    }
+};
+
+const lerSalvo = () => {
+    try {
+        return localStorage.getItem(CHAVE_IDIOMA);
+    } catch {
+        return null;
+    }
+};
+
+/** Escolha salva; senão, a língua do navegador. Fora do navegador, português. */
+const detectar = () => {
+    if (typeof document === 'undefined') return 'pt';
+    const salvo = lerSalvo();
+    if (IDIOMAS.includes(salvo)) return salvo;
+    return (navigator.language ?? 'pt').toLowerCase().startsWith('pt') ? 'pt' : 'en';
+};
+
+const interpolar = (texto, vars) => texto.replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? '');
+
+const I18n = {
+    idioma: detectar(),
+    ouvintes: [],
+
+    get locale() {
+        return this.idioma === 'en' ? 'en-US' : 'pt-BR';
+    },
+
+    /** Texto da chave no idioma atual. Valores podem ser texto, lista ou função. */
+    t(chave, vars = {}) {
+        const v = TEXTOS[this.idioma][chave] ?? TEXTOS.pt[chave];
+        if (v == null) return chave;
+        if (typeof v === 'function') return v(vars);
+        if (Array.isArray(v)) return v.map((s) => interpolar(s, vars));
+        return interpolar(v, vars);
+    },
+
+    definir(idioma, { salvar = true } = {}) {
+        if (!IDIOMAS.includes(idioma)) return;
+        this.idioma = idioma;
+        if (salvar) {
+            try {
+                localStorage.setItem(CHAVE_IDIOMA, idioma);
+            } catch {
+                /* Sem armazenamento, vale só nesta sessão. */
+            }
+        }
+        this.aplicarNoDocumento();
+        for (const fn of this.ouvintes) fn(idioma);
+    },
+
+    aoTrocar(fn) {
+        this.ouvintes.push(fn);
+    },
+
+    /**
+     * Textos fixos do HTML. `data-i18n="chave"` troca o conteúdo; `data-i18n-attr`
+     * troca atributos, no formato "placeholder:chave;aria-label:chave".
+     */
+    aplicarNoDocumento() {
+        const en = this.idioma === 'en';
+        document.documentElement.lang = en ? 'en' : 'pt-BR';
+        document.title = this.t('doc.titulo');
+
+        for (const n of document.querySelectorAll('[data-i18n]')) {
+            n._original ??= n.innerHTML;
+            const alvo = en ? TEXTOS.en[`html.${n.dataset.i18n}`] ?? n._original : n._original;
+            if (n.innerHTML !== alvo) n.innerHTML = alvo;
+        }
+        for (const n of document.querySelectorAll('[data-i18n-attr]')) {
+            n._originais ??= {};
+            for (const par of n.dataset.i18nAttr.split(';')) {
+                const [attr, chave] = par.split(':');
+                if (!(attr in n._originais)) n._originais[attr] = n.getAttribute(attr);
+                const valor = en ? TEXTOS.en[`attr.${chave}`] ?? n._originais[attr] : n._originais[attr];
+                if (valor != null) n.setAttribute(attr, valor);
+            }
+        }
+        for (const b of document.querySelectorAll('[data-idioma]')) {
+            b.setAttribute('aria-pressed', String(b.dataset.idioma === this.idioma));
+        }
+    }
+};
+
+const t = (chave, vars) => I18n.t(chave, vars);
+
+/* ================= src/dom-utils.js ================= */
+/**
+ * Helpers de DOM compartilhados.
+ *
+ * Vive em módulo próprio porque o build concatena todos os arquivos num único
+ * escopo: duas declarações de `el` em módulos diferentes funcionam com imports
+ * ES, mas colidem no arquivo gerado.
+ */
+
+/** Cria um elemento com classe e texto opcionais. */
+const el = (tag, classe, texto) => {
+    const n = document.createElement(tag);
+    if (classe) n.className = classe;
+    if (texto != null) n.textContent = texto;
+    return n;
+};
+
+/* ================= src/icones.js ================= */
+/**
+ * Ícones SVG embutidos.
+ *
+ * Nada de fonte de ícone via CDN: o app precisa continuar funcionando com duplo
+ * clique, offline e sem nenhuma requisição externa. Traçado de 24px no estilo
+ * Tabler, herdando a cor do texto via `currentColor`.
+ */
+
+const TRACOS = {
+    // Dois círculos que se cruzam: a relação entre quem segue e quem é seguido.
+    marca: 'M9 6.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11M15 6.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11',
+    topo: 'M12 19V5M5 12l7-7 7 7',
+    globo: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18',
+    lista: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+    escudo: 'M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z M9 12l2 2 4-4',
+    lua: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9',
+    sol: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4L7 17M17 7l1.4-1.4',
+    alerta: 'M12 9v4M12 17h.01M10.2 4l-8.4 14A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-3L13.8 4a2 2 0 0 0-3.5 0z',
+    info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8h.01M11 12h1v4h1',
+    checkCirculo: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9 12l2 2 4-4',
+    busca: 'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14M21 21l-6-6',
+    ordenar: 'M3 9l4-4 4 4M7 5v14M21 15l-4 4-4-4M17 19V5',
+    triagem: 'M12 3 4 7l8 4 8-4-8-4M4 12l8 4 8-4M4 17l8 4 8-4',
+    abrir: 'M12 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6M11 13l9-9M15 4h5v5',
+    remover: 'M9 7a4 4 0 1 0 0 8 4 4 0 0 0 0-8M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 11h6',
+    copiar: 'M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2',
+    check: 'M5 12l5 5L20 7',
+    fechar: 'M18 6 6 18M6 6l12 12',
+    voltar: 'M5 12h14M5 12l6 6M5 12l6-6',
+    esquerda: 'M15 6l-6 6 6 6',
+    direita: 'M9 6l6 6-6 6',
+    abaixo: 'M6 9l6 6 6-6',
+    baixar: 'M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 11l5 5 5-5M12 4v12',
+    subir: 'M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 9l5-5 5 5M12 4v12',
+    limpar: 'M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3',
+    arquivo: 'M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z',
+    calendario: 'M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM16 3v4M8 3v4M4 11h16',
+    pacote: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9'
+};
+
+const NS = 'http://www.w3.org/2000/svg';
+
+/** Devolve um <svg> pronto para inserir. Decorativo por padrão. */
+const icone = (nome, tamanho = 16) => {
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', tamanho);
+    svg.setAttribute('height', tamanho);
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.6');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.classList.add('icone');
+
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', TRACOS[nome] ?? '');
+    svg.append(path);
+    return svg;
+};
+
+/**
+ * Iniciais para o avatar. O export da Meta não traz foto de perfil, então o
+ * monograma é a única âncora visual possível — e é o que permite varrer a
+ * lista sem ler cada @.
+ */
+const iniciais = (user) => {
+    const limpo = String(user ?? '').replace(/[^a-z0-9]/gi, '');
+    return (limpo.slice(0, 2) || '?').toUpperCase();
+};
+
+/**
+ * Matiz estável para o avatar, derivado do @. A mesma pessoa tem sempre a mesma
+ * cor, o que ajuda a reconhecê-la entre a lista e a revisão um a um.
+ */
+const matiz = (user) => {
+    let h = 0;
+    for (const c of String(user ?? '')) h = (h * 31 + c.charCodeAt(0)) % 360;
+    return h;
+};
+
+/* ================= src/tema.js ================= */
+/**
+ * Alternância de tema.
+ *
+ * A troca em si acontece só nos tokens CSS (`[data-tema="escuro"]` no <html>);
+ * nenhuma regra de layout sabe que existe modo escuro. Aqui fica apenas a
+ * decisão de qual tema vale e a persistência.
+ *
+ * A aplicação inicial NÃO é feita aqui: um script solto no <head> já resolveu
+ * isso antes da primeira pintura, senão a página piscaria branca ao abrir no
+ * escuro. Este módulo assume o estado que aquele script deixou.
+ */
+
+const CHAVE = 'verificaSeguidores.tema';
+
+const lerTema = () => {
+    try {
+        return localStorage.getItem(CHAVE);
+    } catch {
+        return null;
+    }
+};
+
+const gravarTema = (valor) => {
+    try {
+        localStorage.setItem(CHAVE, valor);
+    } catch {
+        /* Sem armazenamento, o tema vale só nesta sessão. */
+    }
+};
+
+const TemaService = {
+    botao: null,
+
+    estaEscuro() {
+        return document.documentElement.dataset.tema === 'escuro';
+    },
+
+    aplicar(escuro, { salvar = true } = {}) {
+        if (escuro) document.documentElement.dataset.tema = 'escuro';
+        else delete document.documentElement.dataset.tema;
+        if (salvar) gravarTema(escuro ? 'escuro' : 'claro');
+        this.sincronizarBotao();
+    },
+
+    alternar() {
+        const destino = !this.estaEscuro();
+        const calmo = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        if (document.startViewTransition && !calmo) {
+            document.startViewTransition(() => this.aplicar(destino));
+        } else {
+            this.aplicar(destino);
+        }
+    },
+
+    /** O ícone anuncia o destino da ação, não o estado atual. */
+    sincronizarBotao() {
+        if (!this.botao) return;
+        const escuro = this.estaEscuro();
+        this.botao.replaceChildren(icone(escuro ? 'sol' : 'lua', 16));
+        this.botao.title = t(escuro ? 'tema.claro' : 'tema.escuro');
+        this.botao.setAttribute('aria-label', this.botao.title);
+        this.botao.setAttribute('aria-pressed', String(escuro));
+    },
+
+    iniciar(botao) {
+        this.botao = botao;
+        this.sincronizarBotao();
+        botao?.addEventListener('click', () => this.alternar());
+
+        // Enquanto o usuário não escolher explicitamente, acompanha o sistema.
+        window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.(
+            'change',
+            (e) => {
+                if (!lerTema()) this.aplicar(e.matches);
+            }
+        );
+    }
+};
+
+/* ================= src/parser.js ================= */
+/**
+ * Camada de leitura do export "Baixe suas informações" da Meta.
+ *
+ * Diferença crítica para a versão anterior: aqui NADA de timestamp é descartado.
+ * O campo `timestamp` de followers_N.json é o momento em que a pessoa te seguiu;
+ * o de following.json é o momento em que VOCÊ seguiu. A ordem entre os dois é o
+ * que permite dizer quem seguiu primeiro.
+ */
+
+const RE_USERNAME = /^[a-z0-9._]{1,30}$/;
+
+/** Normaliza username: minúsculo, sem espaços, sem @ e sem barra final de URL. */
+const normalizarUsername = (valor) => {
+    if (typeof valor !== 'string') return '';
+    const limpo = valor.trim().toLowerCase().replace(/^@/, '').replace(/\/+$/, '');
+    return RE_USERNAME.test(limpo) ? limpo : '';
+};
+
+/** Extrai o username de uma href do tipo https://www.instagram.com/_u/fulano */
+const usernameDeHref = (href) => {
+    if (typeof href !== 'string') return '';
+    const m = href.match(/instagram\.com\/(?:_u\/)?([^/?#]+)/i);
+    return m ? normalizarUsername(m[1]) : '';
+};
+
+/**
+ * Os arquivos de label_values vêm com mojibake ("Nome de usuÃ¡rio") porque a Meta
+ * grava UTF-8 relido como Latin-1. Comparamos por substring estável ("usu") após
+ * remover diacríticos, o que sobrevive tanto ao texto correto quanto ao corrompido.
+ */
+const rotuloEhUsername = (label) =>
+    String(label ?? '')
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .toLowerCase()
+        .includes('usu');
+
+/** Desembrulha as várias formas que a Meta usa para o mesmo array. */
+const desembrulhar = (json, ...chaves) => {
+    if (Array.isArray(json)) return json;
+    if (json && typeof json === 'object') {
+        for (const chave of chaves) {
+            if (Array.isArray(json[chave])) return json[chave];
+        }
+        const primeiroArray = Object.values(json).find(Array.isArray);
+        if (primeiroArray) return primeiroArray;
+    }
+    return [];
+};
+
+/** Lê item no formato { title, string_list_data: [{ value, href, timestamp }] } */
+const lerItemRelacionamento = (item) => {
+    const dado = item?.string_list_data?.[0] ?? {};
+    const user =
+        normalizarUsername(dado.value) ||
+        normalizarUsername(item?.title) ||
+        usernameDeHref(dado.href);
+    if (!user) return null;
+    return { user, ts: Number.isFinite(dado.timestamp) ? dado.timestamp : null };
+};
+
+/** Lê item no formato { timestamp, label_values: [{ label, value }] } */
+const lerItemLabelValues = (item) => {
+    const rotulos = Array.isArray(item?.label_values) ? item.label_values : [];
+    const alvo = rotulos.find((l) => rotuloEhUsername(l?.label));
+    const user = normalizarUsername(alvo?.value);
+    if (!user) return null;
+    return { user, ts: Number.isFinite(item?.timestamp) ? item.timestamp : null };
+};
+
+/** Mescla entradas em um Map, mantendo o timestamp mais antigo (início da relação). */
+const paraMap = (entradas) => {
+    const mapa = new Map();
+    for (const entrada of entradas) {
+        if (!entrada) continue;
+        const anterior = mapa.get(entrada.user);
+        if (anterior == null || (entrada.ts != null && entrada.ts < anterior)) {
+            mapa.set(entrada.user, entrada.ts);
+        }
+    }
+    return mapa;
+};
+
+const ParserService = {
+    /**
+     * Seguidores. Aceita UM ou VÁRIOS arquivos: contas grandes recebem
+     * followers_1.json, followers_2.json, followers_3.json... A versão anterior
+     * lia só o _1 e errava em silêncio para quem tem muitos seguidores.
+     */
+    extrairSeguidores(...jsons) {
+        return paraMap(
+            jsons.flatMap((json) =>
+                desembrulhar(json, 'relationships_followers').map(lerItemRelacionamento)
+            )
+        );
+    },
+
+    /** Perfis que você segue. */
+    extrairSeguindo(...jsons) {
+        return paraMap(
+            jsons.flatMap((json) =>
+                desembrulhar(json, 'relationships_following').map(lerItemRelacionamento)
+            )
+        );
+    },
+
+    /**
+     * recently_unfollowed_profiles.json = perfis que VOCÊ deixou de seguir.
+     * (Verificado contra um export real: quase todos já não estão mais no following.)
+     * Serve para preencher o histórico automaticamente em vez de você marcar
+     * "parei de seguir" na mão.
+     */
+    extrairUnfollowsQueVoceFez(json) {
+        return paraMap(desembrulhar(json).map(lerItemLabelValues));
+    },
+
+    /** Solicitações de follow — recebidas (conta privada) ou enviadas por você. */
+    extrairSolicitacoes(json) {
+        return paraMap(desembrulhar(json).map(lerItemLabelValues));
+    },
+
+    /**
+     * De qual lista este JSON veio — ou `null` se não for nenhuma das duas.
+     *
+     * É o que permite ao usuário soltar tudo de uma vez em vez de acertar qual
+     * arquivo vai em qual campo. O conteúdo manda quando dá: `following.json`
+     * chega embrulhado em `{ relationships_following: [...] }`, e isso identifica
+     * a lista mesmo se o arquivo tiver sido renomeado.
+     *
+     * `followers_N.json`, porém, vem como array puro. E não dá para decidir pelo
+     * conteúdo: `close_friends.json` é um array de itens exatamente com o mesmo
+     * formato. Para array sem embrulho, portanto, o nome é obrigatório — chutar
+     * "deve ser seguidores" misturaria a lista de melhores amigos na análise.
+     */
+    classificar(json, nome = '') {
+        if (json && !Array.isArray(json) && typeof json === 'object') {
+            if (Array.isArray(json.relationships_followers)) return 'followers';
+            if (Array.isArray(json.relationships_following)) return 'following';
+            return null;
+        }
+        if (!Array.isArray(json)) return null;
+
+        const base = String(nome).toLowerCase().split('/').pop() ?? '';
+        if (/^following(_\d+)?\.json$/.test(base)) return 'following';
+        if (/^followers(_\d+)?\.json$/.test(base)) return 'followers';
+        return null;
+    },
+
+    /** Lê e faz o parse de um File do input, com mensagem de erro legível. */
+    async lerArquivoAsync(file) {
+        const texto = await file.text();
+        try {
+            return JSON.parse(texto);
+        } catch {
+            throw new Error(t('erro.json', { nome: file.name }));
+        }
+    },
+
+    /**
+     * Data de modificação dos arquivos, em segundos. É o carimbo que a Meta
+     * deixou ao gerar o export — a fonte mais confiável para datar o snapshot.
+     * Para um `.zip` baixado, é a hora do download, que é uma boa aproximação.
+     */
+    dataDeModificacao(fileList) {
+        const datas = Array.from(fileList)
+            .map((f) => f.lastModified)
+            .filter((t) => Number.isFinite(t) && t > 0);
+        return datas.length ? Math.floor(Math.max(...datas) / 1000) : null;
+    }
+};
+
+/* ================= src/zip.js ================= */
+/**
+ * Leitura do .zip do export da Meta — sem nenhuma dependência externa.
+ *
+ * Por que isto existe: a parte mais cara do onboarding não é a análise, é pedir
+ * ao usuário que descompacte o export e cace dois arquivos dentro de
+ * `connections/followers_and_following/`. Aceitar o .zip inteiro elimina o passo
+ * onde a maioria desiste.
+ *
+ * Por que não usar uma lib (fflate, jszip): o app precisa continuar rodando com
+ * duplo clique, offline, sem CDN e sem `npm install`. O navegador já traz um
+ * inflate nativo em `DecompressionStream('deflate-raw')`; o que falta é só ler o
+ * índice do ZIP, que são ~60 linhas de leitura de bytes.
+ *
+ * Lemos o diretório central (não os headers locais em sequência) porque só nos
+ * interessam 2 ou 3 entradas de um arquivo com centenas — descompactar tudo para
+ * achá-las desperdiçaria memória à toa.
+ */
+
+const ASSINATURA_EOCD = 0x06054b50;
+const ASSINATURA_CENTRAL = 0x02014b50;
+/** O comentário final do ZIP cabe em 64 KB; o EOCD está dentro dessa cauda. */
+const CAUDA_EOCD = 66_000;
+
+const zipSuportado = typeof DecompressionStream === 'function';
+
+/** Localiza o End of Central Directory varrendo a cauda de trás para frente. */
+const acharEOCD = (dv) => {
+    const inicio = Math.max(0, dv.byteLength - CAUDA_EOCD);
+    for (let i = dv.byteLength - 22; i >= inicio; i--) {
+        if (dv.getUint32(i, true) === ASSINATURA_EOCD) return i;
+    }
+    return -1;
+};
+
+/** Nomes no ZIP vêm em UTF-8 (bit 11) ou CP437; na prática ambos batem em ASCII. */
+const decodificarNome = (bytes) => new TextDecoder('utf-8').decode(bytes);
+
+/**
+ * Entradas do diretório central. Devolve só o necessário para achar e extrair:
+ * nome, método de compressão, tamanho e onde começa o header local.
+ */
+const lerEntradasCentrais = (dv, bytes, inicio, total) => {
+    const entradas = [];
+    let p = inicio;
+
+    for (let i = 0; i < total && p + 46 <= dv.byteLength; i++) {
+        if (dv.getUint32(p, true) !== ASSINATURA_CENTRAL) break;
+
+        const metodo = dv.getUint16(p + 10, true);
+        const tamanhoComprimido = dv.getUint32(p + 20, true);
+        const tamNome = dv.getUint16(p + 28, true);
+        const tamExtra = dv.getUint16(p + 30, true);
+        const tamComentario = dv.getUint16(p + 32, true);
+        const offsetLocal = dv.getUint32(p + 42, true);
+        const nome = decodificarNome(bytes.subarray(p + 46, p + 46 + tamNome));
+
+        entradas.push({ nome, metodo, tamanhoComprimido, offsetLocal });
+        p += 46 + tamNome + tamExtra + tamComentario;
+    }
+    return entradas;
+};
+
+/**
+ * O tamanho do nome/extra no header LOCAL pode diferir do central — é o erro
+ * clássico de quem lê ZIP. Sempre reler daqui antes de fatiar os dados.
+ */
+const dadosDaEntrada = (dv, bytes, entrada) => {
+    const p = entrada.offsetLocal;
+    const tamNome = dv.getUint16(p + 26, true);
+    const tamExtra = dv.getUint16(p + 28, true);
+    const inicio = p + 30 + tamNome + tamExtra;
+    return bytes.subarray(inicio, inicio + entrada.tamanhoComprimido);
+};
+
+const inflarDeflateBruto = async (comprimido) => {
+    const fluxo = new Blob([comprimido]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(fluxo).arrayBuffer());
+};
+
+/** Só interessam os dois arquivos de relacionamento, onde quer que estejam. */
+const RELEVANTE = /^(followers(_\d+)?|following(_\d+)?)\.json$/i;
+const nomeBase = (caminho) => caminho.split(/[\/]/).pop() ?? '';
+
+const ZipService = {
+    suportado: zipSuportado,
+
+    ehZip(file) {
+        return /\.zip$/i.test(file?.name ?? '') || file?.type === 'application/zip';
+    },
+
+    /**
+     * Extrai do .zip apenas followers_N.json e following.json, já parseados.
+     * @returns {Promise<Array<{nome: string, json: any}>>}
+     */
+    async extrairExportInstagram(file) {
+        if (!zipSuportado) {
+            throw new Error(t('erro.zipSemSuporte'));
+        }
+
+        const buffer = await file.arrayBuffer();
+        const bytes = new Uint8Array(buffer);
+        const dv = new DataView(buffer);
+
+        const eocd = acharEOCD(dv);
+        if (eocd < 0) throw new Error(t('erro.zipInvalido', { nome: file.name }));
+
+        const totalEntradas = dv.getUint16(eocd + 10, true);
+        const inicioCentral = dv.getUint32(eocd + 16, true);
+
+        // 0xFFFFFFFF é o marcador de ZIP64 — exports de "seguidores e seguindo"
+        // têm poucos MB e nunca chegam lá, então avisar é melhor que fingir.
+        if (inicioCentral === 0xffffffff || totalEntradas === 0xffff) {
+            throw new Error(t('erro.zip64'));
+        }
+
+        const alvos = lerEntradasCentrais(dv, bytes, inicioCentral, totalEntradas).filter((e) =>
+            RELEVANTE.test(nomeBase(e.nome))
+        );
+
+        if (!alvos.length) {
+            throw new Error(t('erro.zipSemListas', { nome: file.name }));
+        }
+
+        const achados = [];
+        for (const entrada of alvos) {
+            const cru = dadosDaEntrada(dv, bytes, entrada);
+            let conteudo;
+            if (entrada.metodo === 0) conteudo = cru;
+            else if (entrada.metodo === 8) conteudo = await inflarDeflateBruto(cru);
+            else continue; // método exótico: ignora em vez de derrubar o lote
+
+            const texto = new TextDecoder('utf-8').decode(conteudo);
+            try {
+                achados.push({ nome: nomeBase(entrada.nome), json: JSON.parse(texto) });
+            } catch {
+                throw new Error(t('erro.zipHtml', { nome: nomeBase(entrada.nome) }));
+            }
+        }
+
+        if (!achados.length) throw new Error(t('erro.zipFalhou', { nome: file.name }));
+        return achados;
+    }
+};
+
+/* ================= src/analysis.js ================= */
+/**
+ * Motor de análise de relações.
+ *
+ * O app relata fatos do export: quem você segue, quem te segue, quem constava como
+ * seguidor num export e não consta no seguinte. Não infere intenção. Houve aqui uma
+ * pontuação de "isca"; saiu porque nenhum dado do export distingue quem seguiu já
+ * pensando em sair de quem só perdeu o interesse, e o número dava a um palpite a
+ * aparência de medida.
+ *
+ * Limite do dado: quem deixa de seguir some de followers_N.json, então um export
+ * sozinho não separa "nunca te seguiu" de "seguia e parou". Isso só aparece
+ * comparando dois exports.
+ */
+
+const SITUACAO = {
+    NAO_SEGUE: 'NAO_SEGUE',
+    DEIXOU_DE_SEGUIR: 'DEIXOU_DE_SEGUIR',
+    SO_TE_SEGUE: 'SO_TE_SEGUE',
+    MUTUO: 'MUTUO'
+};
+
+/** Rótulo de uma situação, no idioma atual. */
+const rotuloSituacao = (situacao) => t(`situacao.${situacao}`);
+
+const DIA = 86400;
+/** Abaixo disto, a ordem entre os dois follows não é distinguível. */
+const JANELA_SIMULTANEO = 10;
+
+/**
+ * Piso para a data do export: o follow mais recente registrado. O arquivo não
+ * pode ter sido gerado antes do último evento que ele contém.
+ *
+ * Usar isto sozinho é frágil — mede atividade, não data de geração. Quem passar
+ * semanas sem seguir ninguém teria dois exports distintos deduzindo a mesma
+ * data. Serve como piso de validação e como último recurso, não como fonte.
+ */
+const deduzirDataDoExport = (followers, following) => {
+    const agora = Math.floor(Date.now() / 1000);
+    let maximo = 0;
+    for (const mapa of [followers, following]) {
+        for (const ts of mapa.values()) {
+            if (Number.isFinite(ts) && ts > maximo && ts <= agora) maximo = ts;
+        }
+    }
+    return maximo || agora;
+};
+
+/**
+ * Data do export, em ordem de confiabilidade:
+ *
+ *  1. `mtime` — a data de modificação dos próprios JSONs, que o navegador
+ *     entrega em `File.lastModified`. É o momento em que a Meta gerou o
+ *     arquivo e, na prática, o valor exato.
+ *  2. Maior timestamp do conteúdo, quando o mtime é implausível (arquivo
+ *     reeditado, copiado sem preservar data, ou vindo de outro fuso).
+ *
+ * O mtime só é aceito se cair entre o último evento registrado e agora — um
+ * export não pode ser mais antigo que o próprio conteúdo nem estar no futuro.
+ */
+const resolverDataDoExport = ({ followers, following, mtime }) => {
+    const agora = Math.floor(Date.now() / 1000);
+    const piso = deduzirDataDoExport(followers, following);
+
+    if (Number.isFinite(mtime) && mtime >= piso && mtime <= agora + 86400) {
+        return { takenAt: mtime, origem: 'arquivo' };
+    }
+    return { takenAt: piso, origem: 'conteudo' };
+};
+
+/**
+ * Detecta export recortado por intervalo de datas.
+ *
+ * Se o usuário pedir o export com "Último ano" em vez de "Todo o período", a
+ * Meta corta a lista de seguidores mas entrega o following inteiro. O arquivo
+ * parece válido e o app não teria como desconfiar — mas comparar um snapshot
+ * completo com um recortado faz TODO seguidor antigo ausente virar um falso
+ * "deixou de te seguir", contaminando a análise inteira.
+ *
+ * O sinal é a assimetria: num export completo, as duas listas começam mais ou
+ * menos na mesma época (quando a conta foi criada). Num recortado, os
+ * seguidores começam anos depois do primeiro follow que você deu.
+ */
+const FOLGA_JANELA = 180 * DIA;
+
+const detectarExportParcial = (followers, following) => {
+    const menor = (mapa) => {
+        let min = Infinity;
+        for (const ts of mapa.values()) if (Number.isFinite(ts) && ts < min) min = ts;
+        return Number.isFinite(min) ? min : null;
+    };
+
+    const inicioFollowers = menor(followers);
+    const inicioFollowing = menor(following);
+    if (inicioFollowers == null || inicioFollowing == null) return { parcial: false };
+
+    const defasagem = inicioFollowers - inicioFollowing;
+    return {
+        parcial: defasagem > FOLGA_JANELA,
+        inicioFollowers,
+        inicioFollowing,
+        defasagemDias: Math.round(defasagem / DIA)
+    };
+};
+
+/**
+ * Cria um snapshot serializável a partir dos Maps do parser.
+ * Sem `takenAt` explícito, a data vem do conteúdo do export, não do relógio.
+ */
+const criarSnapshot = (followers, following, takenAt) => ({
+    takenAt: Number.isFinite(takenAt) ? takenAt : deduzirDataDoExport(followers, following),
+    followers: Object.fromEntries(followers),
+    following: Object.fromEntries(following)
+});
+
+const mapaDe = (obj) => new Map(Object.entries(obj ?? {}));
+
+/**
+ * Compara dois snapshots consecutivos e devolve os eventos de transição.
+ * É a informação que um export sozinho não tem.
+ */
+const diffSnapshots = (anterior, atual) => {
+    const fAnt = mapaDe(anterior.followers);
+    const fAtu = mapaDe(atual.followers);
+    const gAnt = mapaDe(anterior.following);
+    const gAtu = mapaDe(atual.following);
+
+    const eventos = [];
+    const push = (user, tipo) => eventos.push({ user, tipo, de: anterior.takenAt, ate: atual.takenAt });
+
+    for (const user of fAtu.keys()) if (!fAnt.has(user)) push(user, 'SEGUIU_VOCE');
+    for (const user of fAnt.keys()) if (!fAtu.has(user)) push(user, 'PAROU_DE_TE_SEGUIR');
+    for (const user of gAtu.keys()) if (!gAnt.has(user)) push(user, 'VOCE_SEGUIU');
+    for (const user of gAnt.keys()) if (!gAtu.has(user)) push(user, 'VOCE_PAROU');
+
+    return eventos;
+};
+
+/**
+ * Análise principal.
+ * @param {Array} snapshots  ordenados do mais antigo ao mais recente
+ * @param {Set}   historico  usernames que você já resolveu (parou de seguir)
+ */
+const analisar = (snapshots, historico = new Set()) => {
+    const ordenados = [...snapshots].sort((a, b) => a.takenAt - b.takenAt);
+    const atual = ordenados.at(-1);
+    if (!atual) return { perfis: [], resumo: null, temComparacao: false };
+
+    const followers = mapaDe(atual.followers);
+    const following = mapaDe(atual.following);
+    const temComparacao = ordenados.length >= 2;
+
+    /**
+     * Para cada usuário, a última vez que o vimos como seguidor e o timestamp
+     * original em que ele te seguiu — inclusive se ele já sumiu do snapshot atual.
+     */
+    const ultimoComoSeguidor = new Map();
+    const seguiuVoceEmHistorico = new Map();
+    for (const snap of ordenados) {
+        for (const [user, ts] of Object.entries(snap.followers ?? {})) {
+            ultimoComoSeguidor.set(user, snap.takenAt);
+            if (!seguiuVoceEmHistorico.has(user) && ts != null) seguiuVoceEmHistorico.set(user, ts);
+        }
+    }
+
+    const candidatos = new Set([...following.keys(), ...ultimoComoSeguidor.keys(), ...followers.keys()]);
+    const perfis = [];
+
+    for (const user of candidatos) {
+        const voceSegueAgora = following.has(user);
+        const teSegueAgora = followers.has(user);
+        const jaTeSeguiu = ultimoComoSeguidor.has(user);
+
+        // Sem follow em nenhuma direção não há o que decidir.
+        if (!voceSegueAgora && !teSegueAgora) continue;
+
+        const voceSeguiuEm = following.get(user) ?? null;
+        const seguiuVoceEm = followers.get(user) ?? seguiuVoceEmHistorico.get(user) ?? null;
+
+        const delta =
+            voceSeguiuEm != null && seguiuVoceEm != null ? voceSeguiuEm - seguiuVoceEm : null;
+        const quemVeioPrimeiro =
+            delta == null ? null
+            : Math.abs(delta) <= JANELA_SIMULTANEO ? 'SIMULTANEO'
+            : delta > 0 ? 'ELES' : 'VOCE';
+
+        // Entre quais exports o perfil saiu da lista de seguidores?
+        let perdidoEntre = null;
+        if (jaTeSeguiu && !teSegueAgora) {
+            const visto = ultimoComoSeguidor.get(user);
+            const posterior = ordenados.find((s) => s.takenAt > visto);
+            if (posterior) perdidoEntre = [visto, posterior.takenAt];
+        }
+
+        let situacao;
+        if (voceSegueAgora && teSegueAgora) situacao = SITUACAO.MUTUO;
+        else if (teSegueAgora) situacao = SITUACAO.SO_TE_SEGUE;
+        else situacao = perdidoEntre ? SITUACAO.DEIXOU_DE_SEGUIR : SITUACAO.NAO_SEGUE;
+
+        const perfil = {
+            user,
+            voceSegueAgora,
+            teSegueAgora,
+            voceSeguiuEm,
+            seguiuVoceEm,
+            quemVeioPrimeiro,
+            perdidoEntre,
+            situacao,
+            resolvido: historico.has(user)
+        };
+
+        perfis.push(perfil);
+    }
+
+    perfis.sort((a, b) => (b.voceSeguiuEm ?? 0) - (a.voceSeguiuEm ?? 0));
+
+    const conta = (s) => perfis.filter((p) => p.situacao === s && !p.resolvido).length;
+    const resumo = {
+        snapshots: ordenados.length,
+        primeiroSnapshot: ordenados[0].takenAt,
+        ultimoSnapshot: atual.takenAt,
+        seguidores: followers.size,
+        seguindo: following.size,
+        temComparacao,
+        deixaramDeSeguir: conta(SITUACAO.DEIXOU_DE_SEGUIR),
+        naoSeguem: conta(SITUACAO.NAO_SEGUE),
+        mutuos: conta(SITUACAO.MUTUO),
+        soTeSeguem: conta(SITUACAO.SO_TE_SEGUE)
+    };
+    resumo.naoRetribuem = resumo.deixaramDeSeguir + resumo.naoSeguem;
+    resumo.taxaReciprocidade = resumo.seguindo ? resumo.mutuos / resumo.seguindo : 0;
+
+    return { perfis, resumo, temComparacao, eventos: temComparacao ? diffSnapshots(ordenados.at(-2), atual) : [] };
+};
+
+/** Formata uma duração em segundos de forma legível. */
+const formatarDuracao = (seg) => {
+    if (seg == null) return '—';
+    if (seg < 60) return `${Math.round(seg)}s`;
+    if (seg < 3600) return `${Math.round(seg / 60)}min`;
+    if (seg < DIA) return `${Math.round(seg / 3600)}h`;
+    if (seg < 30 * DIA) return `${Math.round(seg / DIA)}d`;
+    if (seg < 365 * DIA) return t('duracao.meses', { n: Math.round(seg / (30 * DIA)) });
+    return t('duracao.anos', { n: (seg / (365 * DIA)).toFixed(1) });
+};
+
+const formatarData = (ts) =>
+    ts == null ? '—' : new Date(ts * 1000).toLocaleDateString(I18n.locale);
+
+/**
+ * O que o export permite dizer sobre um perfil, em frases curtas. Só datas e
+ * ordem: nada aqui interpreta por que a pessoa seguiu ou deixou de seguir.
+ */
+const fatosDoPerfil = (p, agora = Math.floor(Date.now() / 1000)) => {
+    if (p.situacao === SITUACAO.SO_TE_SEGUE) {
+        return p.seguiuVoceEm != null ? [t('fato.teSegueDesde', { data: formatarData(p.seguiuVoceEm) })] : [];
+    }
+
+    const fatos = [];
+    if (p.voceSeguiuEm != null) {
+        const ha = formatarDuracao(Math.max(0, agora - p.voceSeguiuEm));
+        fatos.push(t('fato.voceSegueDesde', { data: formatarData(p.voceSeguiuEm), ha }));
+    }
+    if (p.perdidoEntre) {
+        const [visto, ausente] = p.perdidoEntre;
+        fatos.push(t('fato.teSeguiaEm', { visto: formatarData(visto), ausente: formatarData(ausente) }));
+    }
+    if (p.quemVeioPrimeiro) fatos.push(t(`ordem.${p.quemVeioPrimeiro}`));
+    return fatos;
+};
+
+/* ================= src/exemplo.js ================= */
+/**
+ * Export sintético para o modo de demonstração.
+ *
+ * Existe porque quem abre o app sem ter pedido o export ao Instagram não tem
+ * nada para ver: a tela é um formulário, e a análise — que é o produto — fica
+ * atrás de um arquivo que leva horas para chegar.
+ *
+ * Os perfis são inventados. NUNCA trocar isto por dados reais, nem para
+ * screenshot: a lista traz @ de pessoas de verdade, e publicar material a
+ * partir dela contraria exatamente o que o app promete.
+ *
+ * São três snapshots de propósito. Com um só, a demonstração mostraria a metade
+ * da análise (quem não segue de volta) e a aba de quem deixou de seguir vazia.
+ */
+
+const SEMENTE = 0x5eed;
+
+/**
+ * Datas dos três exports, em dias atrás. O espaçamento define o que a análise
+ * consegue afirmar: a data em que alguém deixou de seguir nunca sai mais precisa
+ * que o intervalo entre dois snapshots, então vale manter os intervalos desiguais —
+ * é o que acontece na vida real de quem pede o export quando lembra.
+ */
+const DIAS_DOS_EXPORTS = [97, 41, 4];
+
+const gerarSnapshotsDeExemplo = () => {
+    const SEG_POR_DIA = 86400;
+    const agora = Math.floor(Date.now() / 1000);
+    const atras = (dias) => agora - Math.round(dias * SEG_POR_DIA);
+
+    /**
+     * PRNG de semente fixa, para a demonstração ser sempre a mesma e screenshots
+     * refeitos ficarem comparáveis. `Math.imul` mantém a aritmética em 32 bits:
+     * um LCG escrito com `*` estoura a precisão de inteiro do JavaScript na
+     * primeira multiplicação e pode degenerar num ciclo curto.
+     */
+    let estado = SEMENTE;
+    const rnd = () => {
+        estado = (estado + 0x6d2b79f5) | 0;
+        let t = Math.imul(estado ^ (estado >>> 15), 1 | estado);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const entre = (min, max) => Math.round(rnd() * (max - min) + min);
+    const sortear = (lista) => lista[Math.floor(rnd() * lista.length)];
+    const diaEntre = (min, max) => atras(entre(min, max));
+
+    const SILABAS = ['lu', 'ma', 'ra', 'ni', 'be', 'to', 'ca', 'vi', 'so', 'pe', 'da', 'gui', 'fer', 'lo', 'ana'];
+    const SUFIXOS = ['.foto', 'ss', '.br', '', '.dev', '01', 'oo'];
+
+    /**
+     * O hífen é o que separa a demonstração de uma pessoa real -- e não a sorte.
+     * Sem ele, sílabas + sufixo produzem exatamente a forma de um @ de verdade
+     * ("belu", "lucass"), e o cartão, que diz "deixou de te seguir", passa a falar
+     * de quem nunca entrou nesta história.
+     *
+     * A garantia não é estatística: o Instagram aceita apenas letras, números,
+     * ponto e underscore -- é o que o RE_USERNAME do parser registra. Um @ com
+     * hífen não pode existir lá. Não trocar isto por lista de bloqueio: handle
+     * livre hoje é conta de alguém amanhã.
+     */
+    const MARCA = '-exemplo';
+    const usados = new Set();
+    const nome = () => {
+        let n;
+        do {
+            n = sortear(SILABAS) + sortear(SILABAS) + (rnd() > 0.5 ? sortear(SILABAS) : '') + sortear(SUFIXOS);
+        } while (usados.has(n));
+        usados.add(n);
+        return n + MARCA;
+    };
+
+    /**
+     * Cada pessoa é descrita pelos três instantes que importam, e a presença
+     * dela em cada snapshot sai disso. Montar os snapshots à mão, um por um,
+     * deixaria fácil escrever um conjunto incoerente — alguém que "deixou de te
+     * seguir" continuando na lista de seguidores, por exemplo.
+     */
+    const pessoas = [];
+    const adicionar = (quantidade, montar) => {
+        for (let i = 0; i < quantidade; i++) pessoas.push({ user: nome(), ...montar() });
+    };
+
+    /** Mútuos. Um quarto se seguiu quase ao mesmo tempo. */
+    adicionar(270, () => {
+        const seguiuVoceEm = diaEntre(100, 1200);
+        return {
+            seguiuVoceEm,
+            voceSeguiuEm: rnd() > 0.75 ? seguiuVoceEm + 4 : seguiuVoceEm + entre(0, 30) * SEG_POR_DIA,
+            deixouEm: null
+        };
+    });
+
+    /** Mútuos que chegaram no meio da janela, para os snapshots não serem iguais. */
+    adicionar(30, () => {
+        const seguiuVoceEm = diaEntre(6, 95);
+        return { seguiuVoceEm, voceSeguiuEm: seguiuVoceEm + entre(0, 3) * SEG_POR_DIA, deixouEm: null };
+    });
+
+    /** Te seguem e você ainda não retribuiu. */
+    adicionar(95, () => ({ seguiuVoceEm: diaEntre(5, 900), voceSeguiuEm: null, deixouEm: null }));
+
+    /** Você seguiu e nunca houve retorno. O grosso de qualquer lista. */
+    adicionar(280, () => ({ seguiuVoceEm: null, voceSeguiuEm: diaEntre(5, 1100), deixouEm: null }));
+
+    /**
+     * Seguia você e deixou de seguir, com o primeiro follow vindo da pessoa. Só
+     * aparece comparando snapshots, por isso há dois lotes, um em cada intervalo.
+     */
+    const saiu = (diasDoFollow, diasDaSaida) => () => {
+        const seguiuVoceEm = diaEntre(...diasDoFollow);
+        return {
+            seguiuVoceEm,
+            voceSeguiuEm: rnd() > 0.6 ? seguiuVoceEm + 3 : seguiuVoceEm + entre(0, 5) * SEG_POR_DIA,
+            deixouEm: diaEntre(...diasDaSaida)
+        };
+    };
+    adicionar(12, saiu([110, 170], [45, 90]));
+    adicionar(10, saiu([60, 150], [8, 38]));
+
+    /** Também deixou de seguir, mas o primeiro follow foi seu. */
+    adicionar(8, () => {
+        const voceSeguiuEm = diaEntre(150, 400);
+        return {
+            seguiuVoceEm: voceSeguiuEm + entre(2, 20) * SEG_POR_DIA,
+            voceSeguiuEm,
+            deixouEm: diaEntre(6, 85)
+        };
+    });
+
+    const snapshotEm = (takenAt) => {
+        const followers = new Map();
+        const following = new Map();
+
+        for (const p of pessoas) {
+            const seguiaNaData =
+                p.seguiuVoceEm != null &&
+                p.seguiuVoceEm <= takenAt &&
+                (p.deixouEm == null || p.deixouEm > takenAt);
+
+            if (seguiaNaData) followers.set(p.user, p.seguiuVoceEm);
+            if (p.voceSeguiuEm != null && p.voceSeguiuEm <= takenAt) following.set(p.user, p.voceSeguiuEm);
+        }
+
+        return criarSnapshot(followers, following, takenAt);
+    };
+
+    return DIAS_DOS_EXPORTS.map((dias) => snapshotEm(atras(dias)));
+};
+
+/* ================= src/storage.js ================= */
+/**
+ * Persistência no armazenamento local do navegador (localStorage).
+ *
+ * O app é um arquivo aberto do disco: não há Node, nem porta, nem arquivo em
+ * disco. Os dados ficam no navegador, e o backup em JSON leva o histórico para
+ * outro computador.
+ */
+
+const CHAVE_SNAPSHOTS = 'verificaSeguidores.snapshots';
+const CHAVE_HISTORICO = 'verificaSeguidores.historico';
+const MAX_SNAPSHOTS = 60;
+
+/**
+ * Abrindo o arquivo direto do disco (file://), alguns navegadores bloqueiam o
+ * armazenamento local — o Safari é o caso mais comum. Em vez de quebrar, o app
+ * cai para memória: continua funcionando na sessão, mas os dados somem ao fechar.
+ * O usuário é avisado e orientado a usar o botão Backup.
+ */
+const armazenamentoDisponivel = (() => {
+    try {
+        const teste = '__teste__';
+        localStorage.setItem(teste, '1');
+        localStorage.removeItem(teste);
+        return true;
+    } catch {
+        return false;
+    }
+})();
+
+const memoria = new Map();
+
+const ler = (chave, padrao) => {
+    try {
+        const bruto = armazenamentoDisponivel ? localStorage.getItem(chave) : memoria.get(chave);
+        return bruto ? JSON.parse(bruto) : padrao;
+    } catch {
+        return padrao;
+    }
+};
+
+const gravar = (chave, valor) => {
+    const texto = JSON.stringify(valor);
+    if (!armazenamentoDisponivel) {
+        memoria.set(chave, texto);
+        return;
+    }
+    try {
+        localStorage.setItem(chave, texto);
+    } catch (erro) {
+        if (erro.name === 'QuotaExceededError' || erro.code === 22) {
+            throw new Error(t('erro.cheio'));
+        }
+        throw erro;
+    }
+};
+
+const StorageService = {
+    modo: 'local',
+    persistente: armazenamentoDisponivel,
+
+    async carregarSnapshots() {
+        const lista = ler(CHAVE_SNAPSHOTS, []);
+        return Array.isArray(lista) ? lista.sort((a, b) => a.takenAt - b.takenAt) : [];
+    },
+
+    /**
+     * Nunca substitui em silêncio. Se já existe snapshot no mesmo dia, devolve
+     * `conflito` e cabe à interface confirmar — perder um snapshot significa
+     * perder a única evidência de quem deixou de te seguir naquele intervalo.
+     */
+    async salvarSnapshot(snapshot, { substituir = false } = {}) {
+        const snaps = await this.carregarSnapshots();
+        const idx = snaps.findIndex((s) => Math.abs(s.takenAt - snapshot.takenAt) < 86400);
+
+        if (idx >= 0 && !substituir) {
+            return { conflito: true, existente: snaps[idx].takenAt, total: snaps.length };
+        }
+
+        if (idx >= 0) snaps[idx] = snapshot;
+        else snaps.push(snapshot);
+
+        snaps.sort((a, b) => a.takenAt - b.takenAt);
+        const podados = snaps.slice(-MAX_SNAPSHOTS);
+        gravar(CHAVE_SNAPSHOTS, podados);
+        return { total: podados.length, substituido: idx >= 0 };
+    },
+
+    async apagarSnapshots() {
+        gravar(CHAVE_SNAPSHOTS, []);
+    },
+
+    async carregarHistorico() {
+        return new Set(ler(CHAVE_HISTORICO, []));
+    },
+
+    async salvarHistorico(historicoSet) {
+        gravar(CHAVE_HISTORICO, [...historicoSet]);
+    },
+
+    async limparHistorico() {
+        gravar(CHAVE_HISTORICO, []);
+    },
+
+    // ------------------------------------------------------------- backup
+
+    /**
+     * O armazenamento do navegador é apagado se você limpar os dados de navegação.
+     * O backup existe para isso — e para levar o histórico a outro computador.
+     */
+    async exportarBackup() {
+        const dados = {
+            formato: 'verifica-seguidores/backup',
+            versao: 1,
+            geradoEm: Math.floor(Date.now() / 1000),
+            snapshots: await this.carregarSnapshots(),
+            historico: [...(await this.carregarHistorico())]
+        };
+
+        const blob = new Blob([JSON.stringify(dados)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const data = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `verifica-seguidores-backup-${data}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        return dados.snapshots.length;
+    },
+
+    async importarBackup(file) {
+        let dados;
+        try {
+            dados = JSON.parse(await file.text());
+        } catch {
+            throw new Error(t('erro.backupInvalido'));
+        }
+        if (!Array.isArray(dados?.snapshots)) {
+            throw new Error(t('erro.naoEBackup'));
+        }
+
+        // Mescla com o que já existe, sem duplicar snapshots do mesmo dia.
+        const atuais = await this.carregarSnapshots();
+        for (const snap of dados.snapshots) {
+            if (!Number.isFinite(snap?.takenAt)) continue;
+            const idx = atuais.findIndex((s) => Math.abs(s.takenAt - snap.takenAt) < 86400);
+            if (idx >= 0) atuais[idx] = snap;
+            else atuais.push(snap);
+        }
+        atuais.sort((a, b) => a.takenAt - b.takenAt);
+        gravar(CHAVE_SNAPSHOTS, atuais.slice(-MAX_SNAPSHOTS));
+
+        if (Array.isArray(dados.historico)) {
+            const historico = await this.carregarHistorico();
+            dados.historico.forEach((u) => historico.add(u));
+            gravar(CHAVE_HISTORICO, [...historico]);
+        }
+        return atuais.length;
+    }
+};
+
+/* ================= src/triagem.js ================= */
+/**
+ * Modo triagem: um perfil por vez, com teclado.
+ *
+ * O problema que resolve: revisar centenas de perfis numa grade obriga a abrir cada
+ * link, voltar, procurar onde parou e repetir. Aqui a lista vira uma fila —
+ * você decide, ela avança sozinha, e dá para voltar atrás.
+ */
+
+const TriagemService = {
+    ativa: false,
+    lista: [],
+    indice: 0,
+    decisoes: [],
+    onResolver: null,
+    onDesfazer: null,
+    onFechar: null,
+    raiz: null,
+    _teclado: null,
+
+    abrir(lista, { onResolver, onDesfazer, onFechar, perfilClicavel = true }) {
+        if (!lista.length) return false;
+        this.lista = [...lista];
+        this.indice = 0;
+        this.decisoes = [];
+        this.onResolver = onResolver;
+        this.onDesfazer = onDesfazer;
+        this.onFechar = onFechar;
+        // Mesmo motivo do cartão: na demonstração não existe perfil para abrir.
+        this.perfilClicavel = perfilClicavel;
+        this.ativa = true;
+
+        this._focoAnterior = document.activeElement;
+        this.raiz = el('div', 'triagem');
+        document.body.append(this.raiz);
+        document.body.style.overflow = 'hidden';
+
+        this._teclado = (e) => this.tecla(e);
+        document.addEventListener('keydown', this._teclado);
+
+        this.render();
+        return true;
+    },
+
+    fechar() {
+        if (!this.ativa) return;
+        this.ativa = false;
+        document.removeEventListener('keydown', this._teclado);
+        document.body.style.overflow = '';
+        this.raiz?.remove();
+        this.raiz = null;
+        this._focoAnterior?.focus?.();
+        this.onFechar?.(this.decisoes.filter((d) => d.acao === 'unfollow').length);
+    },
+
+    tecla(e) {
+        if (!this.ativa || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === 'Tab') {
+            this.prenderFoco(e);
+            return;
+        }
+        // Com um botão focado, Enter e Espaço são dele. Sem isto, Tab até "Voltar"
+        // e Espaço marcava o perfil como removido.
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('button')) return;
+
+        const atalhos = {
+            Escape: () => this.fechar(),
+            ArrowRight: () => this.avancar('manter'),
+            ArrowLeft: () => this.voltar(),
+            Enter: () => this.avancar('manter'),
+            ' ': () => this.avancar('unfollow'),
+            u: () => this.avancar('unfollow'),
+            U: () => this.avancar('unfollow'),
+            o: () => this.abrirPerfil(),
+            O: () => this.abrirPerfil()
+        };
+        if (!this.perfilClicavel) {
+            delete atalhos.o;
+            delete atalhos.O;
+        }
+        const acao = atalhos[e.key];
+        if (!acao) return;
+        e.preventDefault();
+        acao();
+    },
+
+    /** O foco circula dentro do diálogo em vez de passear pela página atrás. */
+    prenderFoco(e) {
+        const botoes = [...(this.raiz?.querySelectorAll('button:not(:disabled)') ?? [])];
+        if (!botoes.length) return;
+        const ultimo = botoes.at(-1);
+        const fora = !botoes.includes(document.activeElement);
+        if (e.shiftKey && (fora || document.activeElement === botoes[0])) {
+            e.preventDefault();
+            ultimo.focus();
+        } else if (!e.shiftKey && (fora || document.activeElement === ultimo)) {
+            e.preventDefault();
+            botoes[0].focus();
+        }
+    },
+
+    perfilAtual() {
+        return this.lista[this.indice] ?? null;
+    },
+
+    /** Nova aba. Reusar uma por nome exigiria abrir mão do noopener. */
+    abrirPerfil() {
+        if (!this.perfilClicavel) return;
+        const p = this.perfilAtual();
+        if (!p) return;
+        window.open(
+            `https://instagram.com/${encodeURIComponent(p.user)}/`,
+            '_blank',
+            'noopener'
+        );
+    },
+
+    avancar(acao) {
+        const p = this.perfilAtual();
+        if (!p) return;
+
+        this.decisoes.push({ user: p.user, acao });
+        if (acao === 'unfollow') this.onResolver?.(p.user);
+
+        if (this.indice >= this.lista.length - 1) {
+            this.render(true);
+            return;
+        }
+        this.indice += 1;
+        this.render();
+    },
+
+    /**
+     * Volta um passo e desfaz a decisão dele. Antes a marcação de unfollow ficava
+     * gravada e só a contagem esquecia dela: o perfil reaparecia na fila, já fora
+     * da lista, e não havia como trazê-lo de volta.
+     */
+    voltar() {
+        if (this.indice === 0) return;
+        this.indice -= 1;
+        const desfeita = this.decisoes.pop();
+        if (desfeita?.acao === 'unfollow') this.onDesfazer?.(desfeita.user);
+        this.render();
+    },
+
+    render(finalizado = false) {
+        if (!this.raiz) return;
+        // Guardado para redesenhar no mesmo ponto quando o idioma muda.
+        this.finalizado = finalizado;
+        this.raiz.replaceChildren();
+
+        const painel = el('div', 'triagem-painel');
+        painel.tabIndex = -1;
+        painel.setAttribute('role', 'dialog');
+        painel.setAttribute('aria-modal', 'true');
+        painel.setAttribute('aria-label', t('triagem.rotulo'));
+
+        if (finalizado || !this.perfilAtual()) {
+            const marcados = this.decisoes.filter((d) => d.acao === 'unfollow').length;
+            const marca = el('div', 'triagem-fim-icone');
+            marca.append(icone('checkCirculo', 40));
+            painel.append(
+                marca,
+                el('h2', 'triagem-fim-titulo', t('triagem.fim')),
+                el('p', 'triagem-fim-texto', t('triagem.fimTexto', { n: this.lista.length, marcados })),
+                el('p', 'triagem-fim-nota', t('triagem.fimNota'))
+            );
+            const btn = el('button', 'triagem-btn triagem-btn-principal', t('triagem.fechar'));
+            btn.addEventListener('click', () => this.fechar());
+            painel.append(btn);
+            this.raiz.append(painel);
+            btn.focus();
+            return;
+        }
+
+        const p = this.perfilAtual();
+
+        // Cabeçalho: progresso e saída
+        const topo = el('div', 'triagem-topo');
+        topo.append(el('span', 'triagem-progresso', t('triagem.progresso', { i: this.indice + 1, n: this.lista.length })));
+        const btnSair = el('button', 'triagem-sair');
+        btnSair.title = t('triagem.sairTitulo');
+        btnSair.setAttribute('aria-label', t('triagem.sairRotulo'));
+        btnSair.append(icone('fechar', 15));
+        btnSair.addEventListener('click', () => this.fechar());
+        topo.append(btnSair);
+
+        const barra = el('div', 'triagem-barra');
+        const preenchida = el('div', 'triagem-barra-fill');
+        preenchida.style.width = `${((this.indice + 1) / this.lista.length) * 100}%`;
+        barra.append(preenchida);
+
+        // Corpo: avatar + identidade, depois os detalhes
+        const corpo = el('div', 'triagem-corpo');
+
+        const cabecalho = el('div', 'triagem-cabecalho');
+        const avatar = el('div', 'triagem-avatar', iniciais(p.user));
+        avatar.style.setProperty('--h', matiz(p.user));
+
+        const identidade = el('div');
+        identidade.append(el('div', 'triagem-user', `@${p.user}`));
+        const selos = el('div', 'triagem-selos');
+        selos.append(el('span', 'triagem-badge', rotuloSituacao(p.situacao)));
+        identidade.append(selos);
+
+        cabecalho.append(avatar, identidade);
+        corpo.append(cabecalho);
+
+        const fatos = fatosDoPerfil(p);
+        if (fatos.length) {
+            const ul = el('ul', 'triagem-fatos');
+            for (const f of fatos) ul.append(el('li', null, f));
+            corpo.append(ul);
+        }
+
+        // Ações
+        const acoes = el('div', 'triagem-acoes');
+
+        let btnAbrir = null;
+        if (this.perfilClicavel) {
+            btnAbrir = el('button', 'triagem-btn triagem-btn-abrir');
+            btnAbrir.append(icone('abrir', 17), el('span', null, t('triagem.abrir')), el('kbd', null, 'O'));
+            btnAbrir.addEventListener('click', () => this.abrirPerfil());
+        }
+
+        const btnManter = el('button', 'triagem-btn');
+        btnManter.append(icone('check', 17), el('span', null, t('triagem.manter')), el('kbd', null, '→'));
+        btnManter.addEventListener('click', () => this.avancar('manter'));
+
+        const btnUnfollow = el('button', 'triagem-btn triagem-btn-unfollow');
+        btnUnfollow.append(
+            icone('remover', 17),
+            el('span', null, t('card.pareiDeSeguir')),
+            el('kbd', null, t('triagem.espaco'))
+        );
+        btnUnfollow.addEventListener('click', () => this.avancar('unfollow'));
+
+        acoes.append(...[btnAbrir, btnManter, btnUnfollow].filter(Boolean));
+
+        const rodape = el('div', 'triagem-rodape');
+        const btnVoltar = el('button', 'triagem-voltar');
+        btnVoltar.append(icone('voltar', 14), el('span', null, t('triagem.voltar')));
+        btnVoltar.disabled = this.indice === 0;
+        btnVoltar.addEventListener('click', () => this.voltar());
+        rodape.append(btnVoltar);
+        rodape.append(el('span', 'triagem-dica', t(this.perfilClicavel ? 'triagem.dica' : 'triagem.dicaSemAbrir')));
+
+        painel.append(topo, barra, corpo, acoes, rodape);
+        this.raiz.append(painel);
+        // Cada perfil recomeça do topo: sem isso, um perfil com muitas linhas
+        // deixaria o seguinte aberto no meio.
+        this.raiz.scrollTop = 0;
+        painel.focus({ preventScroll: true });
+    }
+};
+
+/* ================= src/ui.js ================= */
+const dom = {
+    arquivosInput: document.getElementById('arquivosInput'),
+    dropzone: document.getElementById('dropzone'),
+    btnSalvarSnapshot: document.getElementById('btnSalvarSnapshot'),
+    dataSnapshot: document.getElementById('dataSnapshot'),
+    origemData: document.getElementById('origem-data'),
+    searchInput: document.getElementById('searchInput'),
+    ordenacao: document.getElementById('ordenacao'),
+    btnResetHistory: document.getElementById('btnResetHistory'),
+    btnTriagem: document.getElementById('btnTriagem'),
+    btnTema: document.getElementById('btnTema'),
+    btnExportarBackup: document.getElementById('btnExportarBackup'),
+    inputImportarBackup: document.getElementById('inputImportarBackup'),
+    usersGrid: document.getElementById('users-grid'),
+    paginationControls: document.getElementById('pagination-controls'),
+    statusFollowers: document.getElementById('status-followers'),
+    statusFollowing: document.getElementById('status-following'),
+    statsBar: document.getElementById('stats-bar'),
+    abaDescricao: document.getElementById('aba-descricao'),
+    contexto: document.getElementById('contexto'),
+    linhaDoTempo: document.getElementById('linha-do-tempo'),
+    guia: document.getElementById('guia'),
+    btnExemplo: document.getElementById('btnExemplo'),
+    faixaExemplo: document.getElementById('faixa-exemplo'),
+    marcaIcone: document.getElementById('marca-icone'),
+    seloModo: document.getElementById('selo-modo'),
+    iconeBusca: document.getElementById('icone-busca'),
+    iconeSolta: document.getElementById('icone-solta'),
+    iconeRestaurar: document.getElementById('icone-restaurar'),
+    iconeNovo: document.getElementById('icone-novo'),
+    iconeDados: document.getElementById('icone-dados'),
+    btnNovoExport: document.getElementById('btnNovoExport'),
+    btnAbrirGuia: document.getElementById('btnAbrirGuia'),
+    menuDados: document.getElementById('menuDados'),
+    abaTitulo: document.getElementById('aba-titulo'),
+    btnTopo: document.getElementById('btnTopo'),
+    iconeEscudo: document.getElementById('icone-escudo'),
+    toasts: document.getElementById('toasts')
+};
+
+const pct = (v) => `${Math.round((v ?? 0) * 100)}%`;
+const num = (v) => (v ?? 0).toLocaleString(I18n.locale);
+
+/**
+ * As quatro perguntas que o usuário realmente faz, nesta ordem.
+ *
+ * Antes as abas eram nomeadas pelo vocabulário do motor ("Iscas", "Confirmadas",
+ * "Não seguem", "Te seguem") — duas delas quase idênticas na leitura rápida, e a
+ * diferença entre "não seguem" e "te seguem" era uma palavra. Aqui cada aba diz
+ * a direção da relação por extenso, e `descricao` repete a regra logo abaixo.
+ *
+ * "Deixaram de me seguir" é subconjunto de "não me seguem de volta"; a
+ * descrição avisa disso em vez de deixar o usuário achar que os números não fecham.
+ */
+const ABAS = [
+    {
+        id: 'NAO_ME_SEGUEM',
+        filtro: (p) => p.voceSegueAgora && !p.teSegueAgora,
+        metrica: (resumo, total) => ({
+            nota: resumo.seguindo ? t('aba.NAO_ME_SEGUEM.nota', { n: num(resumo.seguindo) }) : null,
+            proporcao: resumo.seguindo ? total / resumo.seguindo : 0
+        }),
+        descricao: () => t('aba.NAO_ME_SEGUEM.desc')
+    },
+    {
+        id: 'DEIXARAM',
+        filtro: (p) => p.situacao === SITUACAO.DEIXOU_DE_SEGUIR,
+        // Aqui "recente" é quando a pessoa saiu da lista, não quando você seguiu.
+        carimbo: (p) => p.perdidoEntre?.[1] ?? 0,
+        metrica: (resumo) =>
+            resumo.temComparacao
+                ? { nota: t('aba.DEIXARAM.nota', { n: resumo.snapshots }) }
+                : { valor: '—', nota: t('aba.DEIXARAM.notaSem') },
+        descricao: (resumo) => t(resumo.temComparacao ? 'aba.DEIXARAM.desc' : 'aba.DEIXARAM.descSem'),
+        rodape: () => t('aba.DEIXARAM.rodape')
+    },
+    {
+        id: 'NAO_SIGO',
+        filtro: (p) => p.situacao === SITUACAO.SO_TE_SEGUE,
+        metrica: (resumo) => ({ nota: t('aba.NAO_SIGO.nota', { n: num(resumo.seguidores) }) }),
+        descricao: () => t('aba.NAO_SIGO.desc')
+    },
+    {
+        id: 'MUTUOS',
+        filtro: (p) => p.situacao === SITUACAO.MUTUO,
+        metrica: (resumo) => ({
+            nota: t('aba.MUTUOS.nota', { pct: pct(resumo.taxaReciprocidade) }),
+            proporcao: resumo.taxaReciprocidade
+        }),
+        descricao: () => t('aba.MUTUOS.desc')
+    }
+];
+
+// O rótulo de cada aba vem do idioma atual, lido na hora.
+for (const aba of ABAS) {
+    Object.defineProperty(aba, 'rotulo', { get: () => t(`aba.${aba.id}`) });
+}
+
+const ABA_PADRAO = ABAS[0].id;
+
+const acharAba = (id) => ABAS.find((a) => a.id === id) ?? ABAS[0];
+
+const contarAba = (perfis, aba) => perfis.filter((p) => !p.resolvido && aba.filtro(p)).length;
+
+const UIService = {
+    itemsPerPage: 50,
+
+    /**
+     * Cartões de métrica E navegação ao mesmo tempo.
+     *
+     * Antes eram dois controles empilhados: uma barra de números e, logo abaixo,
+     * um segmentado de abas que filtrava por esses mesmos números. Unir os dois
+     * elimina a tradução mental entre "N não retribuem" e a aba que os mostra.
+     */
+    renderizarNavegacao(perfis, resumo, abaAtiva, onTrocarAba) {
+        // A barra é refeita a cada troca: sem devolver o foco, quem navega por
+        // teclado cai no topo da página a cada aba.
+        const tinhaFoco = dom.statsBar.contains(document.activeElement);
+        dom.statsBar.replaceChildren();
+        this.renderizarSeloModo(resumo);
+        if (!resumo) return;
+
+        for (const aba of ABAS) {
+            const total = contarAba(perfis, aba);
+            const m = aba.metrica?.(resumo, total) ?? {};
+            const ativo = aba.id === abaAtiva;
+
+            const btn = el('button', `card-nav ${ativo ? 'ativo' : ''}`);
+            btn.setAttribute('aria-pressed', String(ativo));
+            btn.append(el('span', 'card-nav-rotulo', aba.rotulo));
+
+            const valor = el('span', 'card-nav-valor');
+            valor.append(el('span', 'number', m.valor ?? num(total)));
+            if (m.nota) valor.append(el('span', 'nota', m.nota));
+            btn.append(valor);
+
+            if (m.proporcao != null) {
+                const trilho = el('span', 'trilho');
+                const preenchido = el('i');
+                preenchido.style.width = `${Math.min(100, Math.round(m.proporcao * 100))}%`;
+                trilho.append(preenchido);
+                btn.append(trilho);
+            }
+
+            btn.addEventListener('click', () => onTrocarAba(aba.id));
+            dom.statsBar.append(btn);
+            if (ativo && tinhaFoco) btn.focus();
+        }
+    },
+
+    /** Título da lista, com o total, e uma frase dizendo o que ela contém. */
+    renderizarDescricaoAba(aba, resumo, total, busca = '') {
+        if (!dom.abaDescricao) return;
+        dom.abaTitulo?.replaceChildren();
+        dom.abaDescricao.replaceChildren();
+        if (!resumo) return;
+
+        const contagem = busca
+            ? t('lista.contagemBusca', { n: num(total), busca })
+            : t('lista.contagem', { n: num(total), total });
+        dom.abaTitulo?.append(aba.rotulo, el('span', null, contagem));
+        dom.abaDescricao.append(el('span', null, aba.descricao?.(resumo) ?? ''));
+        if (aba.rodape && total) dom.abaDescricao.append(' ', el('em', null, aba.rodape()));
+    },
+
+    /** Números de fundo que não são navegação: contexto, não decisão. */
+    renderizarContexto(resumo) {
+        if (!dom.contexto) return;
+        dom.contexto.replaceChildren();
+        if (!resumo) return;
+
+        const item = (valor, rotulo) => {
+            const s = el('span');
+            s.append(el('b', null, valor), ` ${rotulo}`);
+            return s;
+        };
+        dom.contexto.append(
+            item(num(resumo.seguidores), t('contexto.seguidores')),
+            item(num(resumo.seguindo), t('contexto.seguindo'))
+        );
+    },
+
+    /** Selo no topo: quantos exports sustentam o que está na tela. */
+    renderizarSeloModo(resumo) {
+        if (!dom.seloModo) return;
+        if (!resumo) {
+            dom.seloModo.hidden = true;
+            return;
+        }
+        const n = resumo.snapshots;
+        dom.seloModo.hidden = false;
+        dom.seloModo.className = `selo ${resumo.temComparacao ? 'selo-ok' : 'selo-neutro'}`;
+        dom.seloModo.title = t(resumo.temComparacao ? 'selo.comparando' : 'selo.umExport');
+        dom.seloModo.replaceChildren(
+            icone(resumo.temComparacao ? 'checkCirculo' : 'info', 14),
+            el('span', null, t('selo.exports', { n }))
+        );
+        if (resumo.temComparacao) dom.seloModo.append(el('span', 'selo-extra', t('selo.comparados')));
+    },
+
+    renderizarLinhaDoTempo(snapshots, resumo) {
+        dom.linhaDoTempo.replaceChildren();
+        if (snapshots.length < 1) return;
+
+        const trilha = el('ul', 'timeline');
+        snapshots.forEach((s, i) => {
+            const ponto = el('li', 'timeline-item');
+            ponto.append(icone('calendario', 13), el('span', null, formatarData(s.takenAt)));
+            ponto.title = t('tempo.item', {
+                seguidores: num(Object.keys(s.followers ?? {}).length),
+                seguindo: num(Object.keys(s.following ?? {}).length)
+            });
+            if (i === snapshots.length - 1) ponto.classList.add('atual');
+            trilha.append(ponto);
+        });
+        dom.linhaDoTempo.append(
+            el('div', 'timeline-title', t('tempo.titulo', { n: snapshots.length })),
+            trilha
+        );
+        dom.linhaDoTempo.append(
+            el('p', 'timeline-nota', t(resumo?.temComparacao ? 'tempo.comparando' : 'tempo.umExport'))
+        );
+    },
+
+    /**
+     * Faixa de demonstração, no topo da página.
+     *
+     * Acima do título de propósito: o único jeito de a demonstração sair pela
+     * culatra é alguém ler número inventado como se fosse o próprio.
+     */
+    renderizarFaixaExemplo(ativo, onSair) {
+        if (!dom.faixaExemplo) return;
+        dom.faixaExemplo.replaceChildren();
+        if (!ativo) return;
+
+        const caixa = el('div', 'faixa-exemplo');
+        const texto = el('p');
+        texto.append(
+            el('strong', null, t('exemplo.titulo')),
+            el('span', null, t('exemplo.texto'))
+        );
+
+        const btn = el('button', null, t('exemplo.sair'));
+        btn.type = 'button';
+        btn.addEventListener('click', onSair);
+
+        caixa.append(icone('info', 16), texto, btn);
+        dom.faixaExemplo.append(caixa);
+    },
+
+    atualizarStatusUpload(elemento, rotulo, tamanho, origem) {
+        if (!elemento) return;
+        elemento.replaceChildren(
+            icone('check', 13),
+            el('span', null, `${rotulo}: ${num(tamanho)}${origem ? ` · ${origem}` : ''}`)
+        );
+        // Cor vem da CSS, não daqui: um hex cravado no JS ignoraria o tema.
+        elemento.classList.add('carregado');
+    },
+
+    /** Devolve o chip ao texto de espera, do jeito que o HTML nasce. */
+    limparStatusUpload(elemento, rotulo) {
+        if (!elemento) return;
+        elemento.replaceChildren(document.createTextNode(t('chip.aguardando', { rotulo })));
+        elemento.classList.remove('carregado');
+    },
+
+    atualizarBotaoReset(historicoSize) {
+        dom.btnResetHistory.hidden = !historicoSize;
+        dom.btnResetHistory.replaceChildren(
+            icone('limpar', 15),
+            el('span', null, t('dados.limpar', { n: num(historicoSize) }))
+        );
+    },
+
+    /** Ícones que ficam fixos no HTML e não dependem de estado. */
+    montarIconesFixos() {
+        dom.marcaIcone?.replaceChildren(icone('marca', 18));
+        dom.btnTopo?.replaceChildren(icone('topo', 18));
+        dom.iconeEscudo?.replaceChildren(icone('escudo', 15));
+        dom.iconeSolta?.replaceChildren(icone('subir', 22));
+        dom.iconeBusca?.replaceChildren(icone('busca', 15));
+        dom.iconeRestaurar?.replaceChildren(icone('subir', 15));
+        dom.iconeNovo?.replaceChildren(icone('pacote', 15));
+        dom.iconeDados?.replaceChildren(icone('arquivo', 15));
+        dom.btnExportarBackup?.prepend(icone('baixar', 15));
+        dom.btnTriagem?.prepend(icone('triagem', 15));
+    },
+
+    renderizarGrade(lista, currentPage, aba, onResolver, perfilClicavel = true, contexto = {}) {
+        // Resolver um perfil refaz a lista. O foco vai para quem ocupou o lugar,
+        // senão limpar vinte perfis por teclado exige vinte voltas desde o topo.
+        const cards = [...dom.usersGrid.children];
+        const focado = cards.findIndex((c) => c.contains(document.activeElement));
+        dom.usersGrid.replaceChildren();
+
+        if (!lista.length) {
+            dom.usersGrid.append(this.vazio(aba, contexto));
+            if (focado >= 0) dom.abaTitulo?.focus();
+            return;
+        }
+
+        const inicio = (currentPage - 1) * this.itemsPerPage;
+        for (const p of lista.slice(inicio, inicio + this.itemsPerPage)) {
+            dom.usersGrid.append(this.criarCard(p, aba, onResolver, perfilClicavel));
+        }
+
+        if (focado >= 0) {
+            const novos = dom.usersGrid.children;
+            novos[Math.min(focado, novos.length - 1)].querySelector('.btn-resolver')?.focus({ preventScroll: true });
+        }
+    },
+
+    /**
+     * Lista vazia não é erro: cada aba tem um motivo diferente para estar vazia.
+     * Busca sem resultado e fila toda resolvida são casos à parte, senão a tela
+     * responderia "todo mundo retribui" a quem só digitou um nome errado.
+     */
+    vazio(aba, { busca = '', resolvidos = 0, temComparacao = true } = {}) {
+        const chave = aba?.id === 'DEIXARAM' && !temComparacao ? 'vazio.DEIXARAM.sem' : `vazio.${aba?.id}`;
+        const [titulo, texto] = busca
+            ? t('vazio.busca', { busca })
+            : resolvidos
+              ? t('vazio.zerada', { n: num(resolvidos), total: resolvidos })
+              : Array.isArray(t(chave)) ? t(chave) : t('vazio.padrao');
+        const caixa = el('div', 'status-message');
+        caixa.append(el('strong', null, titulo), el('span', null, texto));
+        return caixa;
+    },
+
+    criarCard(p, aba, onResolver, perfilClicavel = true) {
+        const card = el('div', 'user-card');
+        const url = `https://instagram.com/${encodeURIComponent(p.user)}/`;
+
+        // O export da Meta não traz foto: o monograma é a única âncora visual
+        // possível.
+        const avatar = el('div', 'avatar', iniciais(p.user));
+        avatar.style.setProperty('--h', matiz(p.user));
+
+        const info = el('div', 'card-info');
+        const topo = el('div', 'card-topo');
+        // Na demonstração o @ não vira link. Os perfis são inventados, então
+        // mandar o navegador ao Instagram só pode levar a alguém que não tem
+        // nada a ver com o que o cartão diz. O hífen do gerador já garante
+        // que o endereço não existe; não oferecer o caminho é o que fecha.
+        const link = el(perfilClicavel ? 'a' : 'span', 'user-link', `@${p.user}`);
+        if (perfilClicavel) {
+            link.href = url;
+            // Nome de aba fixo não reusa a aba junto com noopener: medido, três
+            // cliques abriam três abas. O noopener é o que vale a pena manter.
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+        }
+        topo.append(link);
+        // Dentro da própria aba a etiqueta repetiria o título. Ela só informa na
+        // lista maior, onde as duas situações aparecem misturadas.
+        if (p.situacao === SITUACAO.DEIXOU_DE_SEGUIR && aba?.id !== 'DEIXARAM') {
+            topo.append(el('span', 'badge', rotuloSituacao(p.situacao)));
+        }
+
+        const meta = el('div', 'card-meta');
+        for (const texto of fatosDoPerfil(p)) meta.append(el('span', null, texto));
+        info.append(topo, meta);
+
+        card.append(avatar, info);
+
+        const acoes = el('div', 'card-acoes');
+
+        const btnCopiar = el('button', 'btn-icone');
+        btnCopiar.title = t('card.copiar');
+        btnCopiar.setAttribute('aria-label', t('card.copiarRotulo', { user: p.user }));
+        btnCopiar.append(icone('copiar', 15));
+        btnCopiar.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(p.user);
+                btnCopiar.replaceChildren(icone('check', 15));
+                btnCopiar.classList.add('ok');
+                setTimeout(() => {
+                    btnCopiar.replaceChildren(icone('copiar', 15));
+                    btnCopiar.classList.remove('ok');
+                }, 1200);
+            } catch {
+                /* Área de transferência bloqueada: o @ continua visível no card. */
+            }
+        });
+        acoes.append(btnCopiar);
+
+        // Deixar de seguir acontece no Instagram, na mão: a Meta não permite
+        // automatizar. O que o app pode fazer é encurtar o caminho até lá.
+        if (perfilClicavel) {
+            const btnAbrir = el('a', 'btn-acao');
+            btnAbrir.href = url;
+            btnAbrir.target = '_blank';
+            btnAbrir.rel = 'noopener noreferrer';
+            btnAbrir.title = t('card.abrirTitulo');
+            btnAbrir.setAttribute('aria-label', t('card.abrirRotulo', { user: p.user }));
+            btnAbrir.append(icone('abrir', 15), el('span', null, t('card.abrir')));
+            acoes.append(btnAbrir);
+        }
+
+        // Mútuo não tem pendência: sem botão, o card fica só informativo.
+        if (p.situacao !== SITUACAO.MUTUO) {
+            const pendente = p.voceSegueAgora && !p.teSegueAgora;
+            const rotulo = t(pendente ? 'card.pareiDeSeguir' : 'card.resolvido');
+            const btnResolver = el('button', 'btn-acao btn-resolver');
+            btnResolver.type = 'button';
+            // O ícone era "remover pessoa", que promete um unfollow que o app não
+            // faz. É uma marcação: tira da lista de trabalho, e só.
+            btnResolver.title = t('card.resolverTitulo', { rotulo });
+            btnResolver.setAttribute('aria-label', t('card.resolverRotulo', { rotulo, user: p.user }));
+            btnResolver.append(icone('check', 15), el('span', null, rotulo));
+            btnResolver.addEventListener('click', () => onResolver(p.user));
+            acoes.append(btnResolver);
+        }
+
+        card.append(acoes);
+        return card;
+    },
+
+    /** Paginação com janela deslizante — antes renderizava um botão por página. */
+    renderizarControlesPaginacao(totalItems, currentPage, onPageChange) {
+        dom.paginationControls.replaceChildren();
+        const totalPages = Math.ceil(totalItems / this.itemsPerPage) || 1;
+        if (totalPages <= 1) return;
+
+        const criar = (texto, destino, desativado = false, ativo = false) => {
+            const btn = el('button', `pagination-button ${ativo ? 'active' : ''}`, String(texto));
+            btn.disabled = desativado;
+            if (ativo) btn.setAttribute('aria-current', 'page');
+            btn.addEventListener('click', () => {
+                onPageChange(destino);
+                // Mirava a barra de abas, que no desktop é fixa e já está na tela:
+                // a página trocava e o leitor continuava no fim da lista.
+                dom.abaTitulo?.focus({ preventScroll: true });
+                dom.abaTitulo?.scrollIntoView({ block: 'start' });
+            });
+            dom.paginationControls.append(btn);
+            return btn;
+        };
+
+        const janela = 2;
+        const paginas = new Set([1, totalPages]);
+        for (let i = currentPage - janela; i <= currentPage + janela; i++) {
+            if (i >= 1 && i <= totalPages) paginas.add(i);
+        }
+
+        const btnAnterior = criar('', currentPage - 1, currentPage === 1);
+        btnAnterior.replaceChildren(icone('esquerda', 15));
+        btnAnterior.setAttribute('aria-label', t('pagina.anterior'));
+        let ultima = 0;
+        for (const p of [...paginas].sort((a, b) => a - b)) {
+            if (p - ultima > 1) dom.paginationControls.append(el('span', 'reticencias', '…'));
+            criar(p, p, false, p === currentPage);
+            ultima = p;
+        }
+        const btnProximo = criar('', currentPage + 1, currentPage === totalPages);
+        btnProximo.replaceChildren(icone('direita', 15));
+        btnProximo.setAttribute('aria-label', t('pagina.proxima'));
+    },
+
+    fecharToast() {
+        clearTimeout(this._fimToast);
+        dom.toasts?.replaceChildren();
+    },
+
+    /**
+     * Um aviso por vez: todos ocupam o mesmo lugar, e dois juntos se sobrepunham.
+     * `acao` é opcional ({ rotulo, executar }) e estica o tempo na tela.
+     */
+    toast(mensagem, tipo = 'info', acao = null) {
+        this.fecharToast();
+        const aviso = el('div', `toast toast-${tipo}`);
+        aviso.append(icone(tipo === 'erro' ? 'alerta' : tipo === 'ok' ? 'checkCirculo' : 'info', 16), el('span', null, mensagem));
+        if (acao) {
+            const btn = el('button', null, acao.rotulo);
+            btn.type = 'button';
+            btn.addEventListener('click', () => {
+                this.fecharToast();
+                acao.executar();
+            });
+            aviso.append(btn);
+        }
+        (dom.toasts ?? document.body).append(aviso);
+        const vida = acao ? 8000 : tipo === 'erro' ? 6000 : 2600;
+        this._fimToast = setTimeout(() => {
+            aviso.classList.add('sai');
+            this._fimToast = setTimeout(() => aviso.remove(), 400);
+        }, vida);
+    }
+};
+
+/* ================= src/app.js ================= */
+const AppState = {
+    followers: new Map(),   // username -> quando ELE te seguiu
+    following: new Map(),   // username -> quando VOCÊ seguiu
+    snapshots: [],
+    historico: new Set(),
+    origemListas: { followers: null, following: null },  // 'arquivo' | 'snapshot'
+    mtimeArquivos: null,      // File.lastModified dos JSONs carregados
+    dataManual: null,         // data que o usuário digitou, se houver
+    exportParcial: null,      // export recortado por intervalo de datas
+    exemplo: false,           // demonstração com dados sintéticos na tela
+    origemChips: null,        // chave da origem mostrada nos chips (exemplo, snapshot, backup)
+    perfis: [],
+    resumo: null,
+    aba: ABA_PADRAO,
+    pagina: 1
+};
+
+/**
+ * A data que importa muda por aba: em "eu não sigo de volta" não existe
+ * `voceSeguiuEm`, e ordenar por ele deixava a lista inteira empatada em zero.
+ */
+const carimboRelevante = (p) => p.voceSeguiuEm ?? p.seguiuVoceEm ?? 0;
+
+const ORDENADORES = {
+    recente: (a, b, carimbo) => carimbo(b) - carimbo(a),
+    antigo: (a, b, carimbo) => (carimbo(a) || Infinity) - (carimbo(b) || Infinity),
+    alfabetica: (a, b) => a.user.localeCompare(b.user)
+};
+
+const temDadosCarregados = () => AppState.followers.size > 0 && AppState.following.size > 0;
+
+/**
+ * As duas listas na tela vieram do MESMO export recém-carregado?
+ *
+ * Meia carga é armadilha: com seguidores novos e um "seguindo" reidratado do
+ * snapshot anterior, a análise sai plausível e errada, e o snapshot gravado
+ * carregaria duas datas diferentes. Nesse estado o app mostra o que dá, mas não
+ * deixa salvar nem trata os dados como um export novo.
+ */
+const exportNovoNaTela = () =>
+    AppState.origemListas.followers === 'arquivo' && AppState.origemListas.following === 'arquivo';
+
+const SEG_DIA = 86400;
+const paraInputDate = (ts) => new Date(ts * 1000).toISOString().slice(0, 10);
+/** Meio-dia UTC evita que o fuso jogue a data para o dia anterior. */
+const deInputDate = (valor) => Math.floor(new Date(`${valor}T12:00:00Z`).getTime() / 1000);
+
+/**
+ * Data que será gravada no snapshot. O usuário manda; na ausência dele, o
+ * mtime do arquivo; e só então o conteúdo.
+ */
+const dataDoExport = () => {
+    if (AppState.dataManual) return { takenAt: AppState.dataManual, origem: 'manual' };
+    return resolverDataDoExport({
+        followers: AppState.followers,
+        following: AppState.following,
+        mtime: AppState.mtimeArquivos
+    });
+};
+
+// -------------------------------------------------------------- análise e render
+
+const reanalisar = () => {
+    // Só entra como snapshot provisório o que o usuário acabou de carregar de
+    // arquivo. Quando os dados vêm de um snapshot já salvo, incluí-los de novo
+    // duplicaria a mesma leitura e podia derrubar um snapshot real da análise.
+    const provisorio =
+        exportNovoNaTela() && temDadosCarregados()
+            ? [criarSnapshot(AppState.followers, AppState.following, dataDoExport().takenAt)]
+            : [];
+    const salvosAnteriores = AppState.snapshots.filter(
+        (s) => !provisorio.length || Math.abs(s.takenAt - provisorio[0].takenAt) >= SEG_DIA
+    );
+
+    const { perfis, resumo } = analisar([...salvosAnteriores, ...provisorio], AppState.historico);
+    AppState.perfis = perfis;
+    AppState.resumo = resumo;
+
+    // Enquanto não há análise, a tela inteira é o passo "traga seus arquivos".
+    document.body.dataset.estado = resumo ? 'pronto' : 'vazio';
+
+    // A linha de salvar snapshot some antes do primeiro arquivo: ali ela era um
+    // campo de data desabilitado e um botão morto sobre algo que ainda não dá
+    // para fazer. Com meia carga ela volta, porque é a legenda dela que explica
+    // que falta a outra metade do export.
+    document.body.dataset.arquivos =
+        AppState.followers.size || AppState.following.size ? 'sim' : 'nao';
+
+    // Diz à tela se há algo por guardar. Com o export já salvo, o bloco de
+    // entrada some inteiro e a lista sobe para o topo da página.
+    const deArquivo = Object.values(AppState.origemListas).filter((o) => o === 'arquivo').length;
+    document.body.dataset.carga = ['guardada', 'meia', 'nova'][deArquivo];
+
+    UIService.renderizarFaixaExemplo(AppState.exemplo, () => ModoExemplo.sair());
+    UIService.renderizarContexto(resumo);
+    UIService.renderizarLinhaDoTempo(AppState.snapshots, resumo);
+    UIService.renderizarNavegacao(perfis, resumo, AppState.aba, trocarAba);
+    renderizarLista();
+};
+
+/** Quem cola um @ copiado do Instagram espera achar o perfil. */
+const termoBuscado = () => dom.searchInput.value.trim().toLowerCase().replace(/^@/, '');
+
+const listaVisivel = () => {
+    const aba = acharAba(AppState.aba);
+    const busca = termoBuscado();
+    const ordenar = ORDENADORES[dom.ordenacao.value] ?? ORDENADORES.recente;
+    const carimbo = aba.carimbo ?? carimboRelevante;
+    return AppState.perfis
+        .filter((p) => !p.resolvido && aba.filtro(p) && (!busca || p.user.includes(busca)))
+        .sort((a, b) => ordenar(a, b, carimbo) || a.user.localeCompare(b.user));
+};
+
+const renderizarLista = () => {
+    const aba = acharAba(AppState.aba);
+    const lista = listaVisivel();
+    const busca = termoBuscado();
+
+    // Resolver o último item da última página deixava a lista em branco, com
+    // perfis ainda nas páginas anteriores.
+    const paginas = Math.max(1, Math.ceil(lista.length / UIService.itemsPerPage));
+    AppState.pagina = Math.min(AppState.pagina, paginas);
+
+    dom.searchInput.disabled = !AppState.perfis.length;
+    if (dom.btnTriagem) dom.btnTriagem.disabled = !lista.length;
+
+    UIService.renderizarDescricaoAba(aba, AppState.resumo, lista.length, busca);
+    UIService.renderizarGrade(lista, AppState.pagina, aba, resolverNaLista, !AppState.exemplo, {
+        busca,
+        temComparacao: AppState.resumo?.temComparacao,
+        resolvidos: lista.length ? 0 : AppState.perfis.filter((p) => p.resolvido && aba.filtro(p)).length
+    });
+    UIService.renderizarControlesPaginacao(lista.length, AppState.pagina, (novaPagina) => {
+        AppState.pagina = novaPagina;
+        renderizarLista();
+    });
+};
+
+const trocarAba = (id) => {
+    AppState.aba = id;
+    AppState.pagina = 1;
+    UIService.renderizarNavegacao(AppState.perfis, AppState.resumo, AppState.aba, trocarAba);
+    renderizarLista();
+};
+
+const redesenharListas = () => {
+    UIService.renderizarNavegacao(AppState.perfis, AppState.resumo, AppState.aba, trocarAba);
+    renderizarLista();
+};
+
+/**
+ * Marca (ou desmarca) um perfil como resolvido. Com rollback: se a gravação
+ * falhar, o perfil volta ao estado anterior em vez de a tela dizer uma coisa e o
+ * disco outra. Devolve se a mudança ficou.
+ */
+const definirResolvido = async (user, resolvido) => {
+    const aplicar = (valor) => {
+        if (valor) AppState.historico.add(user);
+        else AppState.historico.delete(user);
+        const alvo = AppState.perfis.find((p) => p.user === user);
+        if (alvo) alvo.resolvido = valor;
+        redesenharListas();
+    };
+
+    aplicar(resolvido);
+    // Na demonstração o histórico é descartável. Gravar @ inventados sujaria
+    // o histórico real de quem abriu o app só para ver como é.
+    if (AppState.exemplo) return true;
+
+    try {
+        await StorageService.salvarHistorico(AppState.historico);
+        UIService.atualizarBotaoReset(AppState.historico.size);
+        return true;
+    } catch (erro) {
+        aplicar(!resolvido);
+        UIService.toast(t('app.salvarFalhou', { erro: erro.message }), 'erro');
+        return false;
+    }
+};
+
+/** Um clique errado só se desfazia limpando o histórico inteiro. */
+const resolverNaLista = async (user) => {
+    if (!(await definirResolvido(user, true))) return;
+    UIService.toast(t('app.saiuDaLista', { user }), 'info', {
+        rotulo: t('app.desfazer'),
+        executar: () => definirResolvido(user, false)
+    });
+};
+
+// -------------------------------------------------------------- entrada de arquivos
+
+/**
+ * Entrada única: .zip do export, .json avulsos, ou os dois misturados.
+ *
+ * Antes havia dois campos rotulados e o usuário tinha de acertar qual arquivo ia
+ * em qual — errar aí produzia uma análise invertida sem nenhum aviso. Agora o
+ * roteamento é feito pelo conteúdo (ver ParserService.classificar), então soltar
+ * tudo de uma vez, em qualquer ordem, dá no mesmo.
+ */
+const receberArquivos = async (fileList) => {
+    const arquivos = Array.from(fileList ?? []);
+    if (!arquivos.length) return;
+
+    try {
+        const lotes = { followers: [], following: [] };
+        const mtime = ParserService.dataDeModificacao(arquivos);
+
+        for (const file of arquivos) {
+            const conteudos = ZipService.ehZip(file)
+                ? await ZipService.extrairExportInstagram(file)
+                : [{ nome: file.name, json: await ParserService.lerArquivoAsync(file) }];
+
+            for (const { nome, json } of conteudos) {
+                const tipo = ParserService.classificar(json, nome);
+                if (tipo) lotes[tipo].push(json);
+            }
+        }
+
+        if (!lotes.followers.length && !lotes.following.length) {
+            throw new Error(t('app.naoReconheci'));
+        }
+
+        // Arquivo de verdade encerra a demonstração. Depois da validação acima,
+        // porque um arquivo irreconhecível não deve derrubar o que está na tela.
+        ModoExemplo.descartar();
+
+        AppState.dataManual = null;
+        AppState.origemChips = null;
+        if (mtime) AppState.mtimeArquivos = Math.max(AppState.mtimeArquivos ?? 0, mtime);
+
+        if (lotes.followers.length) {
+            AppState.followers = ParserService.extrairSeguidores(...lotes.followers);
+            AppState.origemListas.followers = 'arquivo';
+            UIService.atualizarStatusUpload(
+                dom.statusFollowers,
+                t('chip.seguidores'),
+                AppState.followers.size,
+                lotes.followers.length > 1 ? t('chip.arquivos', { n: lotes.followers.length }) : null
+            );
+        }
+        if (lotes.following.length) {
+            AppState.following = ParserService.extrairSeguindo(...lotes.following);
+            AppState.origemListas.following = 'arquivo';
+            UIService.atualizarStatusUpload(dom.statusFollowing, t('chip.seguindo'), AppState.following.size);
+        }
+
+        atualizarCampoData();
+        avaliarIntegridade();
+        reanalisar();
+        avisarSobreOQueFalta(lotes);
+    } catch (erro) {
+        UIService.toast(erro.message, 'erro');
+    }
+};
+
+/**
+ * Meia carga é pior que nenhuma: misturar seguidores novos com um "seguindo"
+ * antigo produz uma análise plausível e errada. Vale um aviso explícito.
+ */
+const avisarSobreOQueFalta = (lotes) => {
+    const faltando = !lotes.followers.length
+        ? { arquivo: 'followers_1.json', rotulo: t('app.faltaSeguidores') }
+        : !lotes.following.length
+          ? { arquivo: 'following.json', rotulo: t('app.faltaSeguindo') }
+          : null;
+
+    if (!faltando) {
+        UIService.toast(t('app.lidos'), 'ok');
+        return;
+    }
+
+    const outraOrigem = !lotes.followers.length
+        ? AppState.origemListas.followers
+        : AppState.origemListas.following;
+
+    UIService.toast(
+        t(outraOrigem === 'snapshot' ? 'app.faltaMistura' : 'app.falta', faltando),
+        'erro'
+    );
+};
+
+/**
+ * Export recortado por intervalo de datas é o erro mais caro que o usuário pode
+ * cometer: o arquivo parece válido e transforma seguidores antigos ausentes em
+ * falsos "deixou de te seguir". Avisamos assim que dá para perceber, e de novo na hora de
+ * salvar — porque é o snapshot gravado que contamina a análise, não a leitura.
+ */
+const avaliarIntegridade = () => {
+    AppState.exportParcial = null;
+    if (!temDadosCarregados()) return;
+
+    const r = detectarExportParcial(AppState.followers, AppState.following);
+    if (!r.parcial) return;
+
+    AppState.exportParcial = r;
+    UIService.toast(
+        t('app.recortado', {
+            seguidores: formatarData(r.inicioFollowers),
+            seguindo: formatarData(r.inicioFollowing)
+        }),
+        'erro'
+    );
+};
+
+/**
+ * Mostra a data que será gravada, para o usuário conferir e corrigir — e decide
+ * se há o que salvar.
+ *
+ * Só dá para salvar o que acabou de vir de arquivo. Quando os dados na tela são
+ * a reidratação do último snapshot, o botão ficava aceso oferecendo regravar o
+ * que já está gravado, com uma data deduzida do conteúdo (mais antiga que a real,
+ * porque o mtime do arquivo já se perdeu) — ou seja, sujando o histórico.
+ */
+const atualizarCampoData = () => {
+    const podeSalvar = temDadosCarregados() && exportNovoNaTela();
+    dom.dataSnapshot.disabled = !podeSalvar;
+    dom.btnSalvarSnapshot.disabled = !podeSalvar;
+
+    if (!podeSalvar) {
+        const metadeVeioDeArquivo =
+            AppState.origemListas.followers === 'arquivo' ||
+            AppState.origemListas.following === 'arquivo';
+
+        dom.dataSnapshot.value = '';
+        dom.origemData.textContent = t(
+            AppState.exemplo
+                ? 'data.exemplo'
+                : !temDadosCarregados()
+                  ? 'data.faltaOutra'
+                  : metadeVeioDeArquivo
+                    ? 'data.faltaMetade'
+                    : 'data.guardado'
+        );
+        dom.btnSalvarSnapshot.textContent = t('salvar.botao');
+        return;
+    }
+
+    const { takenAt, origem } = dataDoExport();
+    dom.dataSnapshot.value = paraInputDate(takenAt);
+    dom.dataSnapshot.max = paraInputDate(Math.floor(Date.now() / 1000));
+    dom.origemData.textContent = t(`origem.${origem}`);
+    dom.btnSalvarSnapshot.textContent = t('salvar.botaoData', { data: formatarData(takenAt) });
+};
+
+const salvarSnapshot = async () => {
+    if (!temDadosCarregados()) return;
+    dom.btnSalvarSnapshot.disabled = true;
+    try {
+        const parcial = AppState.exportParcial;
+        if (parcial) {
+            const seguir = confirm(
+                t('salvar.recortado', {
+                    seguidores: formatarData(parcial.inicioFollowers),
+                    seguindo: formatarData(parcial.inicioFollowing),
+                    dias: parcial.defasagemDias
+                })
+            );
+            if (!seguir) {
+                UIService.toast(t('salvar.nadaSalvo'), 'info');
+                return;
+            }
+        }
+
+        const { takenAt } = dataDoExport();
+        const snapshot = criarSnapshot(AppState.followers, AppState.following, takenAt);
+
+        let r = await StorageService.salvarSnapshot(snapshot);
+
+        // Já existe snapshot nesse dia. Substituir apaga o registro do
+        // intervalo, então a decisão é do usuário, nunca automática.
+        if (r.conflito) {
+            const dia = formatarData(r.existente);
+            const confirmado = confirm(t('salvar.substituir', { dia }));
+            if (!confirmado) {
+                UIService.toast(t('salvar.nadaAlterado'), 'info');
+                return;
+            }
+            r = await StorageService.salvarSnapshot(snapshot, { substituir: true });
+        }
+
+        AppState.snapshots = await StorageService.carregarSnapshots();
+        // Guardado: daqui em diante estes dados SÃO o snapshot, não um export solto.
+        AppState.origemListas = { followers: 'snapshot', following: 'snapshot' };
+        UIService.toast(
+            t(r.substituido ? 'salvar.atualizado' : 'salvar.salvo', { data: formatarData(takenAt), total: r.total }),
+            'ok'
+        );
+        reanalisar();
+    } catch (erro) {
+        UIService.toast(t('salvar.falhou', { erro: erro.message }), 'erro');
+    } finally {
+        atualizarCampoData();
+    }
+};
+
+dom.dataSnapshot?.addEventListener('change', () => {
+    const valor = dom.dataSnapshot.value;
+    AppState.dataManual = valor ? deInputDate(valor) : null;
+    atualizarCampoData();
+});
+
+// -------------------------------------------------------------- modo exemplo
+
+/**
+ * Põe os dois chips de acordo com o que está em memória. Serve às trocas de
+ * estado em que as listas mudam sem passar por upload.
+ */
+const refletirListasNosChips = (origem = AppState.origemChips) => {
+    AppState.origemChips = origem;
+    const linhas = [
+        [dom.statusFollowers, t('chip.seguidores'), AppState.followers],
+        [dom.statusFollowing, t('chip.seguindo'), AppState.following]
+    ];
+    for (const [elemento, rotulo, mapa] of linhas) {
+        if (mapa.size) UIService.atualizarStatusUpload(elemento, rotulo, mapa.size, origem && t(`chip.${origem}`));
+        else UIService.limparStatusUpload(elemento, rotulo);
+    }
+};
+
+/**
+ * Demonstração com dados sintéticos, para quem abre o app antes de ter o export
+ * em mãos — que é todo mundo na primeira visita, já que a Meta leva horas para
+ * entregar o arquivo.
+ *
+ * Nada daqui chega ao armazenamento: o histórico da demonstração é um Set à
+ * parte, salvar snapshot continua desligado (a origem das listas não é
+ * 'arquivo') e backup fica bloqueado enquanto a faixa está na tela. O estado
+ * real é guardado inteiro e devolvido na saída.
+ */
+const ModoExemplo = {
+    real: null,
+
+    entrar() {
+        if (AppState.exemplo) return;
+        const { followers, following, snapshots, historico, origemListas, mtimeArquivos, dataManual } = AppState;
+        this.real = { followers, following, snapshots, historico, origemListas, mtimeArquivos, dataManual };
+
+        const sinteticos = gerarSnapshotsDeExemplo();
+        const ultimo = sinteticos.at(-1);
+
+        Object.assign(AppState, {
+            exemplo: true,
+            snapshots: sinteticos,
+            followers: new Map(Object.entries(ultimo.followers)),
+            following: new Map(Object.entries(ultimo.following)),
+            origemListas: { followers: 'exemplo', following: 'exemplo' },
+            historico: new Set(),
+            mtimeArquivos: null,
+            dataManual: null,
+            aba: ABA_PADRAO,
+            pagina: 1
+        });
+
+        refletirListasNosChips('exemplo');
+        UIService.atualizarBotaoReset(0);
+        atualizarCampoData();
+        reanalisar();
+        UIService.toast(t('exemplo.toast'), 'info');
+    },
+
+    /** Devolve o estado real sem desenhar nada: quem chama cuida da tela. */
+    descartar() {
+        if (!AppState.exemplo) return false;
+        Object.assign(AppState, this.real, { exemplo: false, aba: ABA_PADRAO, pagina: 1 });
+        this.real = null;
+        return true;
+    },
+
+    sair() {
+        if (!this.descartar()) return;
+        // Um "Desfazer" da demonstração não pode sobrar sobre os dados reais.
+        UIService.fecharToast();
+        refletirListasNosChips(AppState.origemListas.followers === 'snapshot' ? 'snapshot' : null);
+        UIService.atualizarBotaoReset(AppState.historico.size);
+        atualizarCampoData();
+        reanalisar();
+    }
+};
+
+/**
+ * Backup mexe no armazenamento real, e durante a demonstração a tela mostra
+ * dados sintéticos: deixar passar faria o usuário exportar ou sobrescrever
+ * exatamente o que não está vendo.
+ */
+const bloqueadoNoExemplo = () => {
+    if (!AppState.exemplo) return false;
+    UIService.toast(t('exemplo.bloqueado'), 'info');
+    return true;
+};
+
+// -------------------------------------------------------------- listeners
+
+dom.btnExemplo?.addEventListener('click', () => ModoExemplo.entrar());
+dom.btnNovoExport?.addEventListener('click', () => dom.arquivosInput.click());
+
+// O guia nasce fechado; aqui é a pessoa que pede para ver. Delegado porque o
+// link mora num texto que a troca de idioma reescreve.
+document.addEventListener('click', (e) => {
+    if (!e.target.closest?.('#btnAbrirGuia')) return;
+    dom.guia.open = true;
+    dom.guia.querySelector('summary').focus({ preventScroll: true });
+    dom.guia.scrollIntoView({ block: 'start' });
+});
+
+// <details> não fecha sozinho: fora dele, com Esc ou depois de escolher um item.
+const fecharMenuDados = () => dom.menuDados?.removeAttribute('open');
+document.addEventListener('click', (e) => {
+    if (!dom.menuDados?.open) return;
+    const item = e.target.closest?.('.menu-item');
+    if (item || !dom.menuDados.contains(e.target)) fecharMenuDados();
+});
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && dom.menuDados?.open) {
+        fecharMenuDados();
+        dom.menuDados.querySelector('summary').focus();
+        return;
+    }
+    const digitando = e.target.closest?.('input, select, textarea');
+    if (e.key === '/' && !digitando && !TriagemService.ativa && !dom.searchInput.disabled) {
+        e.preventDefault();
+        dom.searchInput.focus();
+        dom.searchInput.select();
+    }
+});
+
+dom.arquivosInput?.addEventListener('change', (e) => {
+    receberArquivos(e.target.files);
+    // Zerar permite recarregar o MESMO arquivo depois de refazer o export.
+    e.target.value = '';
+});
+
+/**
+ * Soltar em qualquer lugar da página vale, não só dentro do retângulo tracejado:
+ * mirar a caixa certa é justamente o tipo de precisão que faz alguém desistir.
+ * O contador existe porque `dragleave` dispara ao cruzar cada elemento filho.
+ */
+let profundidadeArrasto = 0;
+const marcarArrasto = (ativo) => {
+    dom.dropzone?.classList.toggle('arrastando', ativo);
+    // Com dados na tela a zona de upload não existe: o aviso cobre a página.
+    document.body.classList.toggle('arrastando', ativo);
+};
+
+document.addEventListener('dragenter', (e) => {
+    if (!e.dataTransfer?.types?.includes('Files')) return;
+    e.preventDefault();
+    profundidadeArrasto += 1;
+    marcarArrasto(true);
+});
+document.addEventListener('dragover', (e) => {
+    if (!e.dataTransfer?.types?.includes('Files')) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+});
+document.addEventListener('dragleave', () => {
+    profundidadeArrasto = Math.max(0, profundidadeArrasto - 1);
+    if (!profundidadeArrasto) marcarArrasto(false);
+});
+document.addEventListener('drop', (e) => {
+    if (!e.dataTransfer?.files?.length) return;
+    e.preventDefault();
+    profundidadeArrasto = 0;
+    marcarArrasto(false);
+    receberArquivos(e.dataTransfer.files);
+});
+
+dom.btnSalvarSnapshot.addEventListener('click', salvarSnapshot);
+dom.ordenacao.addEventListener('change', () => {
+    AppState.pagina = 1;
+    renderizarLista();
+});
+
+let debounce;
+dom.searchInput.addEventListener('input', () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => {
+        AppState.pagina = 1;
+        renderizarLista();
+    }, 150);
+});
+
+dom.btnTriagem?.addEventListener('click', () => {
+    const lista = listaVisivel();
+    if (!lista.length) {
+        UIService.toast(t('triagem.nada'), 'info');
+        return;
+    }
+    TriagemService.abrir(lista, {
+        perfilClicavel: !AppState.exemplo,
+        onResolver: (user) => definirResolvido(user, true),
+        onDesfazer: (user) => definirResolvido(user, false),
+        onFechar: (marcados) => {
+            redesenharListas();
+            if (marcados) UIService.toast(t('triagem.marcados', { n: marcados }), 'ok');
+        }
+    });
+});
+
+dom.btnExportarBackup?.addEventListener('click', async () => {
+    if (bloqueadoNoExemplo()) return;
+    try {
+        const total = await StorageService.exportarBackup();
+        UIService.toast(t('backup.gerado', { n: total }), 'ok');
+    } catch (erro) {
+        UIService.toast(erro.message, 'erro');
+    }
+});
+
+dom.inputImportarBackup?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (bloqueadoNoExemplo()) {
+        e.target.value = '';
+        return;
+    }
+    try {
+        const total = await StorageService.importarBackup(file);
+        AppState.snapshots = await StorageService.carregarSnapshots();
+        AppState.historico = await StorageService.carregarHistorico();
+        UIService.atualizarBotaoReset(AppState.historico.size);
+        reidratarUltimoSnapshot('backup');
+        UIService.toast(t('backup.restaurado', { n: total }), 'ok');
+        reanalisar();
+    } catch (erro) {
+        UIService.toast(erro.message, 'erro');
+    } finally {
+        e.target.value = '';
+    }
+});
+
+dom.btnResetHistory.addEventListener('click', async () => {
+    if (!confirm(t('historico.limpar'))) return;
+    try {
+        await StorageService.limparHistorico();
+        AppState.historico.clear();
+        AppState.perfis.forEach((p) => (p.resolvido = false));
+        UIService.atualizarBotaoReset(0);
+        reanalisar();
+    } catch (erro) {
+        UIService.toast(erro.message, 'erro');
+    }
+});
+
+// -------------------------------------------------------------- inicialização
+
+/** Abre a tela já com dados: o último export guardado vale mais que uma tela vazia. */
+const reidratarUltimoSnapshot = (origem) => {
+    const ultimo = AppState.snapshots.at(-1);
+    if (!ultimo) return false;
+
+    AppState.followers = new Map(Object.entries(ultimo.followers ?? {}));
+    AppState.following = new Map(Object.entries(ultimo.following ?? {}));
+    AppState.origemListas = { followers: 'snapshot', following: 'snapshot' };
+    refletirListasNosChips(origem);
+    atualizarCampoData();
+    return true;
+};
+
+/**
+ * Troca de idioma: o HTML fixo é trocado pelo I18n, e aqui se redesenha o que
+ * o código escreve. Os dados não mudam, só as palavras.
+ */
+const redesenharTextos = () => {
+    TemaService.sincronizarBotao();
+    refletirListasNosChips();
+    UIService.atualizarBotaoReset(AppState.historico.size);
+    atualizarCampoData();
+    reanalisar();
+    if (TriagemService.ativa) TriagemService.render(TriagemService.finalizado);
+};
+
+const iniciarIdioma = () => {
+    I18n.aplicarNoDocumento();
+    I18n.aoTrocar(redesenharTextos);
+    for (const botao of document.querySelectorAll('[data-idioma]')) {
+        botao.addEventListener('click', () => I18n.definir(botao.dataset.idioma));
+    }
+};
+
+/**
+ * Voltar ao topo aparece depois que o topo sai da tela. Observar um marcador
+ * no início da página evita ouvir cada evento de rolagem.
+ */
+const iniciarVoltarAoTopo = () => {
+    const botao = dom.btnTopo;
+    const marcador = document.getElementById('topo');
+    if (!botao || !marcador) return;
+    new IntersectionObserver(([entrada]) => {
+        botao.classList.toggle('visivel', !entrada.isIntersecting);
+    }, { rootMargin: '480px 0px 0px 0px' }).observe(marcador);
+    botao.addEventListener('click', () => {
+        const suave = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: suave ? 'smooth' : 'auto' });
+        // O foco volta para o começo, senão o próximo Tab continua lá embaixo.
+        document.querySelector('.marca')?.focus({ preventScroll: true });
+    });
+};
+
+/**
+ * `#exemplo` no endereço abre direto a demonstração: serve para mandar o app a
+ * alguém que ainda não tem o export, e para gerar os prints da documentação.
+ */
+const abrirPeloEndereco = () => {
+    const params = new URLSearchParams(location.hash.slice(1));
+    if (params.has('lang')) I18n.definir(params.get('lang'), { salvar: false });
+    if (params.has('tema')) TemaService.aplicar(params.get('tema') === 'escuro', { salvar: false });
+    if (params.has('exemplo')) ModoExemplo.entrar();
+    if (params.has('aba')) trocarAba(params.get('aba'));
+    if (params.has('triagem')) dom.btnTriagem?.click();
+};
+
+const inicializar = async () => {
+    UIService.montarIconesFixos();
+    TemaService.iniciar(dom.btnTema);
+    iniciarIdioma();
+    iniciarVoltarAoTopo();
+
+    const [historico, snapshots] = await Promise.all([
+        StorageService.carregarHistorico(),
+        StorageService.carregarSnapshots()
+    ]);
+
+    AppState.historico = historico;
+    AppState.snapshots = snapshots;
+    UIService.atualizarBotaoReset(historico.size);
+    reidratarUltimoSnapshot('snapshot');
+    // Chips e linha de salvar nascem em português no HTML; aqui entram no idioma certo.
+    refletirListasNosChips();
+    atualizarCampoData();
+
+    // Navegador bloqueando o armazenamento local: o app funciona, mas esquece tudo ao fechar.
+    if (StorageService.persistente === false) {
+        UIService.toast(t('armazenamento.indisponivel'), 'erro');
+    }
+
+    reanalisar();
+    abrirPeloEndereco();
+};
+
+document.addEventListener('DOMContentLoaded', inicializar);
+
+})();
+</script>
+</body>
+</html>

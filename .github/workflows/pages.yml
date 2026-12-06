@@ -1,0 +1,37 @@
+# Publica a demonstração no GitHub Pages. O index.html da raiz é a versão de
+# desenvolvimento (carrega src/ como módulos e não tem a política de rede), então
+# o que vai ao ar é o arquivo gerado pelo build, renomeado para index.html.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - run: node build.js --release --saida _site/index.html
+      - run: cp docs/imagens/preview.png _site/preview.png
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5

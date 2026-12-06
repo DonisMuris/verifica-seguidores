@@ -1,0 +1,20 @@
+{
+  "name": "verifica-seguidores",
+  "version": "3.0.0",
+  "description": "Mostra quem não te segue de volta e quem deixou de seguir, a partir do seu próprio export do Instagram. Roda 100% local, sem login e sem acessar o Instagram.",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "build:release": "node build.js --release --saida dist/VerificaSeguidores.html"
+  },
+  "keywords": [
+    "instagram",
+    "unfollowers",
+    "privacidade",
+    "local-first"
+  ]
+}
